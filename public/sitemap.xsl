@@ -16,38 +16,41 @@
         <link rel="icon" type="image/x-icon" href="/favicon.ico?v=2"/>
         <title>XML Sitemap · IPTV Pro</title>
         <style>
-          :root { --bg:#0d0810; --fg:#f0e8ea; --muted:#bfa5a4; --crimson:#dc143c; --teal:#0093d5; --teal-light:#5cb6d6; --violet:#5c4b8a; --line:rgb(0 147 213 / .2); }
+          :root { --bg:#ffffff; --surface:#faeaff; --fg:#10302a; --accent:#005b42; --primary:#7660a8; --muted:#426f65; --tint:#c5fcef; --line:rgb(77 128 117 / .28);
+            --warm:linear-gradient(135deg, #c2a5f2 0%, #ffa0e1 20%, #ffa3bd 40%, #ffb693 60%, #ffd673 80%, #f9f871 100%);
+            --cool:linear-gradient(90deg, #78a0f2, #009ae3, #0091c2, #008492, #00735a); }
           * { box-sizing:border-box; margin:0; }
           body { background:var(--bg); color:var(--fg); font:15px/1.6 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; padding:0 16px 64px; }
-          header { margin:0 -16px 40px; padding:56px 16px 44px; text-align:center; border-bottom:1px solid var(--line);
-            background:radial-gradient(ellipse at 20% 0%, rgb(0 147 213 / .18) 0%, transparent 55%), linear-gradient(135deg, rgb(220 20 60 / .72) 0%, rgb(92 75 138 / .75) 50%, rgb(13 8 16 / .94) 100%); }
-          .label { display:inline-block; margin-bottom:12px; font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--teal-light); }
-          h1 { font-size:clamp(28px, 4.5vw, 44px); font-weight:900; line-height:1.2; color:#fff; margin-bottom:12px; }
-          header p { color:var(--fg); opacity:.85; max-width:620px; margin:0 auto; }
-          header a { color:#fff; }
+          header { margin:0 -16px 40px; padding:56px 16px 44px; text-align:center; border-bottom:1px solid var(--line); background:var(--warm); }
+          .label { display:inline-block; margin-bottom:12px; padding:2px 12px; border-radius:999px; font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--accent); background:var(--tint); }
+          h1 { font-size:clamp(28px, 4.5vw, 44px); font-weight:900; line-height:1.2; color:var(--accent); margin-bottom:12px; }
+          header p { color:var(--fg); max-width:620px; margin:0 auto; }
+          header a { color:var(--accent); font-weight:700; }
           .wrap { max-width:1200px; margin:0 auto; }
           .stats { display:flex; flex-wrap:wrap; gap:12px; margin-bottom:24px; }
-          .stat { border:1px solid var(--line); background:rgb(220 20 60 / .06); border-radius:12px; padding:10px 18px; color:var(--muted); font-size:14px; }
-          .stat b { color:#fff; font-size:18px; margin-right:6px; }
-          .table { border:1px solid var(--line); border-radius:20px; overflow:hidden; background:rgb(220 20 60 / .04); }
+          .stat { border:1px solid var(--line); background:var(--surface); border-radius:12px; padding:10px 18px; color:var(--muted); font-size:14px; }
+          .stat b { color:var(--accent); font-size:18px; margin-right:6px; }
+          .table { border:1px solid var(--line); border-radius:20px; overflow:hidden; background:var(--bg); }
           table { width:100%; border-collapse:collapse; }
-          th { text-align:left; font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); font-weight:700; padding:14px 18px; background:rgb(92 75 138 / .18); border-bottom:1px solid var(--line); }
-          td { padding:12px 18px; border-bottom:1px solid rgb(255 255 255 / .05); vertical-align:top; font-size:14px; }
+          th { text-align:left; font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); font-weight:700; padding:14px 18px; background:var(--surface); border-bottom:1px solid var(--line); }
+          td { padding:12px 18px; border-bottom:1px solid var(--line); vertical-align:top; font-size:14px; }
           tr:last-child td { border-bottom:0; }
-          tbody tr:hover td { background:rgb(0 147 213 / .06); }
+          tbody tr:hover td { background:var(--surface); }
           td a { color:var(--fg); text-decoration:none; word-break:break-all; }
-          td a:hover { color:var(--teal-light); }
+          td a:hover { color:var(--primary); }
           .alts { margin-top:4px; font-size:12px; color:var(--muted); }
           .alts a { color:var(--muted); margin-right:10px; }
           .lang { display:inline-block; min-width:34px; text-align:center; border-radius:999px; padding:2px 8px; font-size:11px; font-weight:800; text-transform:uppercase; border:1px solid currentColor; }
-          .lang-en { color:var(--teal-light); }
-          .lang-pl { color:#ff6f8a; }
+          .lang-en { color:#00735a; }
+          .lang-pl { color:var(--primary); }
+          .lang-tr { color:#0a6c95; }
+          .lang-de { color:var(--accent); }
           .num, .date { white-space:nowrap; color:var(--muted); }
-          .bar { display:inline-block; vertical-align:middle; width:56px; height:6px; border-radius:6px; background:rgb(255 255 255 / .08); margin-right:8px; overflow:hidden; }
-          .bar i { display:block; height:100%; background:linear-gradient(90deg, var(--teal), var(--crimson)); }
+          .bar { display:inline-block; vertical-align:middle; width:56px; height:6px; border-radius:6px; background:var(--surface); margin-right:8px; overflow:hidden; }
+          .bar i { display:block; height:100%; background:var(--cool); }
           @media (max-width:720px) {
             thead { display:none; }
-            tr { display:block; padding:12px 16px; border-bottom:1px solid rgb(255 255 255 / .06); }
+            tr { display:block; padding:12px 16px; border-bottom:1px solid var(--line); }
             td { display:inline-block; border:0; padding:2px 10px 2px 0; }
             td.url { display:block; padding-bottom:6px; }
           }
@@ -57,7 +60,7 @@
         <header>
           <span class="label">XML Sitemap</span>
           <h1>IPTV Pro Sitemap</h1>
-          <p>This file is for search engines. Looking for a page? Try the <a href="/en/sitemap">sitemap page</a> or <a href="/pl/sitemap">mapę strony</a>.</p>
+          <p>This file is for search engines. Looking for a page? Try the <a href="/en/sitemap">sitemap page</a> or <a href="/pl/sitemap">mapę strony</a>, <a href="/tr/sitemap">site haritası</a>, <a href="/de/sitemap">Sitemap</a>.</p>
         </header>
         <div class="wrap">
           <xsl:apply-templates select="s:urlset | s:sitemapindex"/>
@@ -71,6 +74,8 @@
       <span class="stat"><b><xsl:value-of select="count(s:url)"/></b>URLs</span>
       <span class="stat"><b><xsl:value-of select="count(s:url[xhtml:link[@hreflang='en'][@href = ../s:loc]])"/></b>English</span>
       <span class="stat"><b><xsl:value-of select="count(s:url[xhtml:link[@hreflang='pl'][@href = ../s:loc]])"/></b>Polish</span>
+      <span class="stat"><b><xsl:value-of select="count(s:url[xhtml:link[@hreflang='tr'][@href = ../s:loc]])"/></b>Turkish</span>
+      <span class="stat"><b><xsl:value-of select="count(s:url[xhtml:link[@hreflang='de'][@href = ../s:loc]])"/></b>German</span>
     </div>
     <div class="table">
       <table>
