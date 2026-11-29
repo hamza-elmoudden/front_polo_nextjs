@@ -31,10 +31,10 @@ export async function InfoSections({ sections, features, id = "about", eagles = 
   return (
     <section id={id} className={`${section} relative isolate overflow-hidden`}>
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-        <div className="absolute inset-0 animate-rainbow bg-gradient-brand-loop bg-size-[400%_400%] opacity-30 motion-reduce:animate-none" />
-        <div className="absolute inset-0 animate-rainbow bg-gradient-brand-loop bg-size-[400%_400%] opacity-30 [animation-delay:-7s] mask-[linear-gradient(90deg,transparent_25%,#000_75%)] motion-reduce:animate-none max-md:mask-[linear-gradient(180deg,transparent_25%,#000_75%)]" />
+        <div className="absolute inset-0 animate-rainbow bg-gradient-warm-loop bg-size-[400%_400%] opacity-25 dark:opacity-8 motion-reduce:animate-none" />
+        <div className="absolute inset-0 animate-rainbow bg-gradient-warm-loop bg-size-[400%_400%] opacity-25 dark:opacity-8 [animation-delay:-7s] mask-[linear-gradient(90deg,transparent_25%,#000_75%)] motion-reduce:animate-none max-md:mask-[linear-gradient(180deg,transparent_25%,#000_75%)]" />
         {/* Darkens the wash slightly so body text keeps its contrast. */}
-        <div className="absolute inset-0 bg-bg/35" />
+        <div className="absolute inset-0 bg-bg/50" />
         {eagles && <EagleBackground />}
       </div>
       {items.map((s, i) => {
@@ -70,8 +70,8 @@ export async function InfoSections({ sections, features, id = "about", eagles = 
               </div>
             ) : (
             <div className={`group/media relative transition-transform duration-300 hover:-translate-y-1 max-md:order-1 ${imageLeft ? "order-1" : "order-2"}`}>
-              <div className="gradient-border absolute -inset-2 rounded-3xl bg-gradient-spot p-px opacity-50 transition-opacity duration-300 group-hover/media:opacity-100" />
-              <div className="pointer-events-none absolute -inset-px z-1 rounded-[20px] bg-linear-135 from-plum/20 via-periwinkle/10 to-transparent to-60%" />
+              <div className="gradient-border absolute -inset-2 rounded-3xl bg-gradient-cool p-px opacity-50 transition-opacity duration-300 group-hover/media:opacity-100" />
+              <div className="pointer-events-none absolute -inset-px z-1 rounded-[20px] bg-linear-135 from-warm-2/20 via-cool-1/10 to-transparent to-60%" />
               {s && hasImage(s.image) ? (
                 <Image
                   src={urlFor(s.image).width(1200).url()}
