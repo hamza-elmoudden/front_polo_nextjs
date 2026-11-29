@@ -1,4 +1,4 @@
-import { altText, getDict, localePath, t, type Locale } from "@/lib/i18n";
+import { altText, getDict, localePath, slugPaths, t, type Locale } from "@/lib/i18n";
 import { getI18n } from "@/lib/locale";
 import { hasImage, urlFor } from "@/lib/sanity/image";
 import type { Plan, PlanSection } from "@/lib/sanity/types";
@@ -25,7 +25,7 @@ export function toPlanCard(plan: Plan, locale: Locale, featuredId?: string): Pla
   const title = t(plan.title, locale);
   return {
     id: plan._id,
-    href: localePath(locale, `/plans/${plan.slug}`),
+    href: localePath(locale, slugPaths("/plans", plan.slug)[locale]),
     title,
     shortDescription: t(plan.Shortdescription, locale),
     description: t(plan.description, locale),
@@ -63,10 +63,10 @@ export async function PricingSection({ plans, section, showHeader = true, eagles
 
   return (
     <section id="plans" className={`${sectionPadding} max-md:px-3! relative isolate scroll-mt-20 overflow-hidden bg-bg`}>
-      {/* Ambient glows from the matching gradient: magenta top-left, azure bottom-right. */}
+      {/* Ambient glows: warm pink top-left, cool periwinkle bottom-right. */}
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-20 overflow-hidden">
-        <div className="absolute top-[10%] -left-[10%] size-[520px] rounded-full bg-magenta/18 blur-[140px] max-md:size-[320px]" />
-        <div className="absolute -right-[10%] bottom-0 size-[520px] rounded-full bg-azure/18 blur-[140px] max-md:size-[320px]" />
+        <div className="absolute top-[10%] -left-[10%] size-[520px] rounded-full bg-warm-2/20 blur-[140px] max-md:size-[320px]" />
+        <div className="absolute -right-[10%] bottom-0 size-[520px] rounded-full bg-cool-1/20 blur-[140px] max-md:size-[320px]" />
       </div>
       {eagles && (
         <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">

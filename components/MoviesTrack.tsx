@@ -56,12 +56,12 @@ export function MoviesTrack({ movies }: { movies: Movie[] }) {
           alt=""
           fill
           unoptimized
-          className={`scale-125 object-cover blur-2xl transition-opacity duration-700 ${i === active ? "opacity-45" : "opacity-0"}`}
+          className={`scale-125 object-cover blur-2xl transition-opacity duration-700 ${i === active ? "opacity-30" : "opacity-0"}`}
         />
       ))}
-      <div className="absolute inset-0 bg-linear-to-b from-bg via-bg/30 to-bg" />
+      <div className="absolute inset-0 bg-linear-to-b from-surface via-surface/50 to-surface" />
     </div>
-    <div ref={wrap} className="relative overflow-x-clip before:pointer-events-none before:absolute before:inset-y-0 before:left-0 before:z-20 before:w-30 before:bg-linear-to-r before:from-bg before:to-transparent after:pointer-events-none after:absolute after:inset-y-0 after:right-0 after:z-20 after:w-30 after:bg-linear-to-l after:from-bg after:to-transparent">
+    <div ref={wrap} className="relative overflow-x-clip before:pointer-events-none before:absolute before:inset-y-0 before:left-0 before:z-20 before:w-30 before:bg-linear-to-r before:from-surface before:to-transparent after:pointer-events-none after:absolute after:inset-y-0 after:right-0 after:z-20 after:w-30 after:bg-linear-to-l after:from-surface after:to-transparent">
       <div className="flex w-max animate-scroll-rtl [animation-duration:40s] gap-5 py-12 hover:[animation-play-state:paused] motion-reduce:animate-none">
         {loop.map((m, i) => (
           <figure
@@ -72,7 +72,7 @@ export function MoviesTrack({ movies }: { movies: Movie[] }) {
             key={i}
             aria-hidden={i >= movies.length}
           >
-            <div className="relative aspect-[2/3] rounded-[14px] border border-line bg-card shadow-[0_10px_30px_rgb(0_0_0/0.45)] transition-[border-color,box-shadow] duration-300 group-hover:border-amethyst/60 group-hover:shadow-glow">
+            <div className="relative aspect-[2/3] rounded-[14px] border border-line bg-card shadow-soft transition-[border-color,box-shadow] duration-300 group-hover:border-primary/60 group-hover:shadow-glow">
               <Image
                 src={`/movies/${encodeURIComponent(m.file)}`}
                 alt={i < movies.length ? m.alt : ""}
@@ -84,7 +84,7 @@ export function MoviesTrack({ movies }: { movies: Movie[] }) {
                 className="rounded-[14px] object-cover"
               />
             </div>
-            <figcaption className="mt-[0.7rem] truncate text-center text-[0.85rem] font-semibold text-muted transition-colors duration-300 group-hover:text-white">
+            <figcaption className="mt-[0.7rem] truncate text-center text-[0.85rem] font-semibold text-subtle transition-colors duration-300 group-hover:text-accent">
               {m.title}
             </figcaption>
           </figure>

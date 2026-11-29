@@ -16,8 +16,8 @@ export function OrderForm({ planId, whatsappHref, locale, labels }: Props) {
 
   return (
     <div className={formCard}>
-      <h2 className="mb-2 text-[1.4rem] font-extrabold text-white">{ui.order.title}</h2>
-      <p className="mb-6 text-[0.92rem] leading-[1.7] text-muted">{ui.order.sub}</p>
+      <h2 className="mb-2 text-[1.4rem] font-extrabold text-accent">{ui.order.title}</h2>
+      <p className="mb-6 text-[0.92rem] leading-[1.7] text-subtle">{ui.order.sub}</p>
 
       {state.status === "success" ? (
         <div className={formMsgOk} role="status">
@@ -25,7 +25,7 @@ export function OrderForm({ planId, whatsappHref, locale, labels }: Props) {
           {whatsappHref && (
             <>
               {" "}
-              <a href={whatsappHref} className="font-bold text-white" target="_blank" rel="noopener noreferrer">
+              <a href={whatsappHref} className="font-bold text-on-tint underline" target="_blank" rel="noopener noreferrer">
                 {ui.order.whatsapp} →
               </a>
             </>
