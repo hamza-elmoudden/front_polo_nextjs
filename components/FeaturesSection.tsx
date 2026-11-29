@@ -2,7 +2,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { FeaturesGrid } from "@/components/FeaturesGrid";
 import { FEATURES, type FeatureIcon } from "@/lib/features";
 import { getI18n } from "@/lib/locale";
-import { section, sectionHeadCenter, sectionSubCenter } from "@/lib/ui";
+import { section, sectionHeadCenter } from "@/lib/ui";
 
 // Lucide-style outline icons (24×24, stroke = currentColor).
 const ICONS: Record<FeatureIcon, ReactNode> = {
@@ -53,7 +53,7 @@ const revealItem =
   "transition-[opacity,translate] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] delay-[calc(var(--i)*80ms)] group-data-[reveal=hidden]/grid:translate-y-5 group-data-[reveal=hidden]/grid:opacity-0 group-data-[reveal=hidden]/grid:duration-0";
 
 const card =
-  "group relative flex h-full flex-col overflow-hidden rounded-[20px] border border-white/6 bg-[#151826] p-8 transition-[translate,border-color,box-shadow] duration-300 ease-out hover:-translate-y-1.5 hover:border-(--accent)/40 hover:shadow-[0_24px_60px_-24px_color-mix(in_srgb,var(--accent)_55%,transparent)] max-[480px]:p-6 motion-reduce:hover:translate-y-0";
+  "group relative flex h-full flex-col overflow-hidden rounded-[20px] border border-white/10 bg-accent-deep p-8 transition-[translate,border-color,box-shadow] duration-300 ease-out hover:-translate-y-1.5 hover:border-(--accent)/40 hover:shadow-[0_24px_60px_-24px_color-mix(in_srgb,var(--accent)_55%,transparent)] max-[480px]:p-6 motion-reduce:hover:translate-y-0";
 
 /** Radial spotlight that follows the pointer (--x/--y are set by FeaturesGrid). */
 const spotlight: CSSProperties = {
@@ -69,17 +69,17 @@ export async function FeaturesSection() {
     <section
       id="features"
       aria-labelledby="features-title"
-      className={`${section} relative isolate overflow-hidden bg-mk-navy`}
+      className={`${section} relative isolate overflow-hidden bg-deep`}
     >
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
         {/* Dot grid, faded towards the edges */}
-        <div className="absolute inset-0 bg-[radial-gradient(rgb(255_255_255/0.05)_1px,transparent_1px)] bg-size-[22px_22px] mask-[radial-gradient(ellipse_at_center,#000_40%,transparent_80%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(color-mix(in_srgb,var(--color-tint)_10%,transparent)_1px,transparent_1px)] bg-size-[22px_22px] mask-[radial-gradient(ellipse_at_center,#000_40%,transparent_80%)]" />
         {/* Faint pink/blue glow, bottom-right */}
-        <div className="absolute -right-40 -bottom-40 size-[560px] rounded-full bg-linear-135 from-mk-pink/15 to-mk-blue/15 blur-[120px]" />
+        <div className="absolute -right-40 -bottom-40 size-[560px] rounded-full bg-linear-135 from-warm-2/15 to-cool-1/15 blur-[120px]" />
       </div>
 
       <div className={`${sectionHeadCenter} mx-auto max-w-[760px]`}>
-        <span className="mb-4 inline-block text-xs font-bold tracking-[0.16em] text-mk-cyan uppercase">
+        <span className="mb-4 inline-block text-xs font-bold tracking-[0.16em] text-tint uppercase">
           {ui.features.label}
         </span>
         <h2
@@ -88,7 +88,7 @@ export async function FeaturesSection() {
         >
           {ui.features.title}
         </h2>
-        <p className={sectionSubCenter}>{ui.features.sub}</p>
+        <p className="mx-auto max-w-[560px] text-base leading-[1.8] whitespace-pre-line text-tint/85">{ui.features.sub}</p>
       </div>
 
       <FeaturesGrid className="mx-auto grid max-w-[1280px] grid-cols-3 gap-8 max-lg:grid-cols-2 max-md:grid-cols-1 lg:gap-10">
@@ -115,12 +115,12 @@ export async function FeaturesSection() {
                     {ICONS[f.icon]}
                   </svg>
                 </div>
-                <span className="rounded-full border border-white/10 bg-white/4 px-3.5 py-1.5 text-[13px] font-semibold whitespace-nowrap text-slate-300">
+                <span className="rounded-full bg-tint px-3.5 py-1.5 text-[13px] font-semibold whitespace-nowrap text-on-tint">
                   {f.pill[locale]}
                 </span>
               </div>
               <h3 className="relative mt-10 text-[22px] leading-tight font-bold text-white">{f.title[locale]}</h3>
-              <p className="relative mt-3 text-base leading-[1.75] text-slate-400">{f.text[locale]}</p>
+              <p className="relative mt-3 text-base leading-[1.75] text-tint/80">{f.text[locale]}</p>
             </article>
           </li>
         ))}
