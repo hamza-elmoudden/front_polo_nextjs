@@ -14,7 +14,7 @@ export function HeroTitle({ text, className }: { text: string; className?: strin
   let i = 0;
 
   return (
-    <h1 className={`text-white ${className ?? ""}`} aria-label={text}>
+    <h1 className={`text-accent ${className ?? ""}`} aria-label={text}>
       {words.map((w, wi) => (
         <span
           key={wi}
@@ -36,7 +36,7 @@ export function HeroTitle({ text, className }: { text: string; className?: strin
       ))}
       <span
         aria-hidden
-        className="ml-1 inline-block h-[0.85em] w-[3px] translate-y-[0.1em] rounded-full bg-teal-light motion-safe:animate-caret motion-reduce:hidden"
+        className="ml-1 inline-block h-[0.85em] w-[3px] translate-y-[0.1em] rounded-full bg-primary motion-safe:animate-caret motion-reduce:hidden"
         style={{ animationDelay: `${heroTypeEndMs(text)}ms` }}
       />
     </h1>

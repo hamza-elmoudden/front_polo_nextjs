@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getI18n } from "@/lib/locale";
 import type { HomePage } from "@/lib/sanity/types";
-import { btnOutline, btnPrimary } from "@/lib/ui";
+import { btnOutline, btnWarm } from "@/lib/ui";
 import { HeroTitle } from "@/components/HeroText";
 import { localSrcSet, localVariant } from "@/lib/local-images";
 
@@ -33,37 +33,37 @@ export async function Hero({ home }: { home: HomePage }) {
           className="absolute inset-0 -z-20 size-full object-cover"
         />
       </picture>
-      {/* Darken behind the text so it stays readable over the image. */}
+      {/* Light veil behind the text so dark text stays readable over the image. */}
       <div className="absolute inset-0 -z-10 bg-linear-to-r from-bg/95 via-bg/70 to-bg/10 max-md:bg-bg/75" />
-      {/* Brand tint and two soft glows (generic gradient), kept low so the photo still reads. */}
-      <div className="absolute inset-0 -z-10 bg-gradient-brand opacity-30 mix-blend-soft-light" />
-      <div className="absolute top-[15%] -left-40 -z-10 size-[560px] rounded-full bg-plum/25 blur-[140px] max-md:size-[340px]" />
-      <div className="absolute -right-32 -bottom-40 -z-10 size-[480px] rounded-full bg-violet/30 blur-[140px] max-md:hidden" />
-      <div className="absolute inset-x-0 bottom-0 -z-10 h-40 bg-linear-to-t from-bg to-transparent" />
+      {/* Warm (generic) gradient wash and two soft glows; multiply keeps the photo visible on the right. */}
+      <div className="absolute inset-0 -z-10 bg-gradient-warm opacity-60 mix-blend-multiply" />
+      <div className="absolute top-[15%] -left-40 -z-10 size-[560px] rounded-full bg-warm-2/30 blur-[140px] max-md:size-[340px]" />
+      <div className="absolute -right-32 -bottom-40 -z-10 size-[480px] rounded-full bg-warm-1/35 blur-[140px] max-md:hidden" />
+      <div className="absolute inset-x-0 bottom-0 -z-10 h-40 bg-linear-to-t from-surface to-transparent" />
 
       <div className="relative z-2 ml-[8%] max-w-[760px] px-8 max-md:ml-0 max-[480px]:px-[1.2rem]">
         <div
           style={delay(0)}
-          className={`mb-[1.8rem] inline-flex items-center gap-2 rounded-full border border-dusty-rose/40 bg-dusty-rose/12 px-4 py-[0.4rem] text-[0.82rem] font-semibold text-blush backdrop-blur-sm ${fadeUp}`}
+          className={`mb-[1.8rem] inline-flex items-center gap-2 rounded-full border border-accent/15 bg-tint px-4 py-[0.4rem] text-[0.82rem] font-semibold text-on-tint ${fadeUp}`}
         >
-          <span className="size-[7px] animate-pulse-dot rounded-full bg-dusty-rose shadow-[0_0_10px_var(--color-dusty-rose)]" />
+          <span className="size-[7px] animate-pulse-dot rounded-full bg-cool-5 shadow-[0_0_10px_var(--color-cool-5)]" />
           {ui.hero.badge}
         </div>
 
         <HeroTitle
           text={title}
-          className="mb-[1.4rem] text-[clamp(1.7rem,7vw,2.2rem)] leading-[1.2] font-black drop-shadow-[0_2px_12px_rgb(0_0_0/0.6)] md:text-[clamp(2rem,5vw,3.6rem)]"
+          className="mb-[1.4rem] text-[clamp(1.7rem,7vw,2.2rem)] leading-[1.2] font-black drop-shadow-[0_2px_12px_var(--color-bg)] md:text-[clamp(2rem,5vw,3.6rem)]"
         />
 
         <p
           style={delay(1)}
-          className={`mb-[2.4rem] max-w-[580px] text-[0.95rem] leading-[1.8] text-fg/90 md:text-[1.08rem] ${fadeUp}`}
+          className={`mb-[2.4rem] max-w-[580px] text-[0.95rem] leading-[1.8] text-fg md:text-[1.08rem] ${fadeUp}`}
         >
           {desc}
         </p>
 
         <div style={delay(2)} className={`flex flex-wrap gap-4 max-[480px]:flex-col ${fadeUp}`}>
-          <Link href={href("/#plans")} className={btnPrimary}>
+          <Link href={href("/#plans")} className={btnWarm}>
             🎬 {ui.explorePlans}
           </Link>
           <Link href={href("/contact")} className={btnOutline}>
@@ -77,8 +77,8 @@ export async function Hero({ home }: { home: HomePage }) {
         >
           {ui.hero.stats.map(([num, label]) => (
             <div className="text-center" key={label}>
-              <span className="inline-block bg-gradient-spot text-[1.8rem] font-black text-gradient">{num}</span>
-              <span className="block text-[0.8rem] font-medium text-muted">{label}</span>
+              <span className="inline-block bg-gradient-ink text-[1.8rem] font-black text-gradient">{num}</span>
+              <span className="block text-[0.8rem] font-medium text-subtle">{label}</span>
             </div>
           ))}
         </div>
