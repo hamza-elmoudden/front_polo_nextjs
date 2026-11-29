@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useSyncExternalStore } from "react";
 import { createSubmission, type FormState } from "@/app/actions";
 import type { Dict, Locale } from "@/lib/i18n";
 import { PhoneField } from "@/components/PhoneField";
@@ -8,8 +8,17 @@ import { btnPrimary, fieldInput, fieldLabel, formCard, formGrid, formMsgErr, for
 
 const initial: FormState = { status: "idle", message: "" };
 
-export function ContactForm({ locale, labels }: { locale: Locale; labels: Dict["contact"] }) {
+/** `/contact#trial` (from the free-trial section) switches the form to a trial request. */
+function subscribeHash(onChange: () => void) {
+  window.addEventListener("hashchange", onChange);
+  return () => window.removeEventListener("hashchange", onChange);
+}
+const isTrialHash = () => window.location.hash === "#trial";
+const noTrialOnServer = () => false;
+
+export function ContactForm({ locale, labels, trial: trialLabels }: { locale: Locale; labels: Dict["contact"]; trial: Dict["trial"] }) {
   const ui = { contact: labels };
+  const trial = useSyncExternalStore(subscribeHash, isTrialHash, noTrialOnServer);
   const [state, action, pending] = useActionState(createSubmission, initial);
 
   if (state.status === "success") {
@@ -23,9 +32,17 @@ export function ContactForm({ locale, labels }: { locale: Locale; labels: Dict["
   }
 
   return (
-    <div className={formCard}>
-      <h2 className="sr-only">{ui.contact.title}</h2>
-      <form action={action} className={formGrid}>
+    <div id="trial" className={`${formCard} scroll-mt-[calc(var(--nav-h)+1.5rem)]`}>
+      <h2 className="sr-only">{trial ? trialLabels.title : ui.contact.title}</h2>
+      {/* Keyed so the subject's default value resets when trial mode toggles. */}
+      <form key={trial ? "trial" : "contact"} action={action} className={formGrid}>
+        {trial && (
+          <p className={formMsgOk} role="note">
+            <span aria-hidden>🎁</span> <strong>{trialLabels.title}</strong>
+            <br />
+            {trialLabels.note}
+          </p>
+        )}
         <input type="hidden" name="locale" value={locale} />
         <div className={honeypot} aria-hidden>
           <label>
@@ -36,14 +53,14 @@ export function ContactForm({ locale, labels }: { locale: Locale; labels: Dict["
           <label className={fieldLabel} htmlFor="c-fullname">{ui.contact.fullname} *</label>
           <input className={fieldInput} id="c-fullname" name="fullname" required autoComplete="name" maxLength={200} />
         </div>
-        <PhoneField id="c-phone" label={ui.contact.phone} codeLabel={ui.contact.phoneCode} />
+        <PhoneField id="c-phone" label={trial ? trialLabels.phone : ui.contact.phone} codeLabel={ui.contact.phoneCode} />
         <div>
           <label className={fieldLabel} htmlFor="c-email">{ui.contact.email} *</label>
           <input className={fieldInput} id="c-email" name="email" type="email" required autoComplete="email" maxLength={200} />
         </div>
         <div>
           <label className={fieldLabel} htmlFor="c-title">{ui.contact.subject} *</label>
-          <input className={fieldInput} id="c-title" name="title" required maxLength={200} />
+          <input className={fieldInput} id="c-title" name="title" required maxLength={200} defaultValue={trial ? trialLabels.subject : undefined} />
         </div>
         <div>
           <label className={fieldLabel} htmlFor="c-description">{ui.contact.message}</label>
