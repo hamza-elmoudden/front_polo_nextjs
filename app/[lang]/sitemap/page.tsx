@@ -29,7 +29,7 @@ export default async function SitemapPage() {
       ? ui.sitemap.title
       : entry.pageKey === "policy"
         ? ui.footer.policy
-        : entry.pageKey ? ui.nav[entry.pageKey] : tr(entry.title) || entry.path;
+        : entry.pageKey ? ui.nav[entry.pageKey] : tr(entry.title) || entry.paths[locale];
 
   const detail = (entry: RouteEntry) => {
     if (entry.section === "plans" && entry.price != null) return formatPrice(entry.price, entry.currency);
@@ -52,12 +52,12 @@ export default async function SitemapPage() {
                 aria-labelledby={`sitemap-${key}`}
                 className={panel}
               >
-                <h2 id={`sitemap-${key}`} className="mb-5 flex items-center gap-3 text-[1.1rem] font-extrabold text-white">
-                  <span className="flex size-9 items-center justify-center rounded-[10px] bg-gradient-brand text-base shadow-glow-warm" aria-hidden>
+                <h2 id={`sitemap-${key}`} className="mb-5 flex items-center gap-3 text-[1.1rem] font-extrabold text-accent">
+                  <span className="flex size-9 items-center justify-center rounded-[10px] bg-gradient-cool text-base shadow-glow" aria-hidden>
                     {icon}
                   </span>
                   {ui.sitemap[key]}
-                  <span className="ml-auto text-[0.8rem] font-semibold text-muted">{entries.length}</span>
+                  <span className="ml-auto text-[0.8rem] font-semibold text-subtle">{entries.length}</span>
                 </h2>
                 <ul className="grid gap-1">
                   {entries.map((entry) => {
@@ -65,13 +65,13 @@ export default async function SitemapPage() {
                     const target: Locale = entry.locales.includes(locale) ? locale : preferredLocale(entry.locales);
                     const info = detail(entry);
                     return (
-                      <li key={entry.path}>
+                      <li key={entry.paths.en}>
                         <Link
-                          href={localePath(target, entry.path)}
+                          href={localePath(target, entry.paths[target])}
                           hrefLang={target}
-                          className="group flex items-baseline gap-3 rounded-xl px-3 py-[0.55rem] text-[0.92rem] text-fg transition-colors duration-300 hover:bg-white/5 hover:text-teal-light"
+                          className="group flex items-baseline gap-3 rounded-xl px-3 py-[0.55rem] text-[0.92rem] text-fg transition-colors duration-300 hover:bg-surface hover:text-primary-strong"
                         >
-                          <span className="text-dusty-rose transition-transform duration-300 group-hover:translate-x-0.5" aria-hidden>
+                          <span className="text-primary transition-transform duration-300 group-hover:translate-x-0.5" aria-hidden>
                             ›
                           </span>
                           <span className="min-w-0 flex-1 break-words">{label(entry)}</span>
@@ -80,7 +80,7 @@ export default async function SitemapPage() {
                               {target.toUpperCase()}
                             </span>
                           )}
-                          {info && <span className="shrink-0 text-[0.78rem] whitespace-nowrap text-muted">{info}</span>}
+                          {info && <span className="shrink-0 text-[0.78rem] whitespace-nowrap text-subtle">{info}</span>}
                         </Link>
                       </li>
                     );

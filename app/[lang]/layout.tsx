@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import { cacheLife } from "next/cache";
 import { Footer } from "@/components/Footer";
@@ -6,11 +6,12 @@ import { JsonLd } from "@/components/JsonLd";
 import { Navbar } from "@/components/Navbar";
 import { ScrollToTop } from "@/components/ScrollToTop";
 import { getContactInfo, getFooter, getNavbar } from "@/lib/data";
-import { LOCALES, t } from "@/lib/i18n";
+import { HREFLANG, LOCALES, t } from "@/lib/i18n";
 import { graph, organizationNode, websiteNode } from "@/lib/jsonld";
 import { getI18n } from "@/lib/locale";
 import { siteUrl } from "@/lib/sanity/env";
 import { SITE_NAME, buildNav } from "@/lib/site";
+import { themeScript } from "@/lib/theme";
 import "../globals.css";
 
 const inter = Inter({
@@ -32,6 +33,12 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+/** Browser UI colour (address bar, PWA title bar): --color-primary in app/globals.css. */
+export const viewport: Viewport = {
+  themeColor: "#8b71ba",
+  colorScheme: "light dark",
+};
+
 async function currentYear() {
   "use cache";
   cacheLife("days");
@@ -49,7 +56,11 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
   const nav = buildNav(navbar, locale);
 
   return (
-    <html lang={locale} className={`${inter.variable} scroll-smooth motion-reduce:scroll-auto`}>
+    // data-theme is corrected by the inline script before paint, hence suppressHydrationWarning.
+    <html lang={HREFLANG[locale]} data-theme="light" suppressHydrationWarning className={`${inter.variable} scroll-smooth motion-reduce:scroll-auto`}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body className="flex min-h-screen flex-col overflow-x-hidden bg-bg font-sans text-fg">
         <JsonLd data={graph(organizationNode(contact, locale, t(footer?.text, locale)), websiteNode(locale))} />
         <Navbar
@@ -60,6 +71,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
           ctaLabel={tr(navbar?.ctaLabel) || ui.subscribeNow}
           menuLabel={ui.menu}
           languageLabel={ui.language}
+          themeLabel={ui.darkMode}
         />
         <main className="flex-1">{children}</main>
         <ScrollToTop label={ui.backToTop} />

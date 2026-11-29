@@ -5,103 +5,152 @@
  * Colors live in @theme (→ `bg-*`, `text-*`, `border-*` utilities); `static` keeps every
  * variable in the output because the gradients below and some components reference them
  * through var(). Gradients are defined once in :root and exposed as `bg-gradient-*` utilities.
+ * Components use these tokens only: no raw hex/rgb values outside this file.
  */
 @theme inline {
   --font-sans: var(--font-inter), "Inter", system-ui, sans-serif;
 }
 
 @theme static {
-  /* Surfaces */
-  --color-bg: #08090d; /* page */
-  --color-surface: #10121a; /* alternate sections, footer */
-  --color-card: #151824; /* cards, panels, inputs */
-  --color-line: rgb(255 255 255 / 0.08); /* hairline borders */
-  --color-fg: #eef0f6;
-  --color-muted: #a7adc2; /* ≥ 7:1 on bg and card */
+  /* Spot palette: main brand colours */
+  --color-primary: #8b71ba; /* brand purple: borders, icons, rings, decorative fills */
+  --color-primary-strong: #664f98; /* text + button fills: #8b71ba is only 4.06:1 with white; this is 6.7:1 on white, ≥ 5.2:1 on bg/surface */
+  --color-primary-hover: #563f88; /* button hover (8.5:1 with white) */
+  --color-surface: #e9dfed; /* light section backgrounds (softened from #faeaff to cut glare) */
+  --color-accent: #005b42; /* headings, footer, dark sections */
+  --color-accent-deep: #00402e; /* cards and panels inside dark sections */
+  --color-deep: #005b42; /* background of dark sections (features, footer) */
 
-  /* Generic gradient: brand identity, large backgrounds */
-  --color-crimson: #dc143c;
-  --color-plum: #c11f6d;
-  --color-orchid: #923d88;
-  --color-violet: #5c4b8a;
-  --color-steel: #344e76;
-  --color-ink: #2f4858;
+  /* Twisted spot palette: supporting colours */
+  --color-tint: #c5fcef; /* badges, tags, subtle fills, accent text on dark */
+  --color-muted: #4d8075; /* borders, icons */
+  --color-subtle: #3b665c; /* secondary text: #4d8075 darkened for AA (5:1 on surface, 5.2:1 on bg) */
+  --color-ring: #c2a5f2; /* focus rings */
 
-  /* Matching gradient: buttons, interactive and highlighted elements */
-  --color-magenta: #da1280;
-  --color-amethyst: #b248be;
-  --color-periwinkle: #576ee6;
-  --color-azure: #0086ed;
-  --color-teal: #0093d5;
+  /* Neutrals */
+  --color-bg: #e4e7e1; /* page, alternating sections: soft off-white, easier on the eyes than #fff */
+  --color-card: #eceee9; /* cards, panels, inputs: a step lighter than bg so cards still lift */
+  --color-fg: #10302a; /* body text (11.4:1 on bg) */
+  --color-line: color-mix(in srgb, var(--color-muted) 28%, transparent); /* hairline borders */
 
-  /* Spot palette: badges, icons, borders, small details */
-  --color-dusty-rose: #d9908d;
-  --color-blush: #ffe4e1;
-  --color-teal-light: #5cb6d6;
+  /* Text on coloured fills */
+  --color-on-primary: #ffffff; /* on primary-strong buttons */
+  --color-on-tint: #005b42; /* on tint badges, chips, tags (7.2:1) */
+  --color-on-warm: #10302a; /* on the warm gradient (≥ 6.7:1 on every stop) */
+  --color-highlight: #00735a; /* third hue of headline/number accents (cool-5) */
 
-  /* Device mockup (components/DeviceMockup.tsx) */
-  --color-mk-navy: #0b0f1a;
-  --color-mk-pink: #e11d74;
-  --color-mk-purple: #6d28d9;
-  --color-mk-blue: #1e40af;
-  --color-mk-red: #e11d48;
-  --color-mk-cyan: #38bdf8;
-  --color-mk-green: #22c55e;
-  --color-mk-indigo: #6366f1;
-  --color-mk-glass: rgb(20 22 35 / 0.75);
+  /* Generic gradient (warm): hero, main CTA, highlights */
+  --color-warm-1: #c2a5f2;
+  --color-warm-2: #ffa0e1;
+  --color-warm-3: #ffa3bd;
+  --color-warm-4: #ffb693;
+  --color-warm-5: #ffd673;
+  --color-warm-6: #f9f871;
 
-  /* Coloured glows for hover / featured states */
+  /* Matching gradient (cool): cards, icons, top bars, secondary accents */
+  --color-cool-1: #78a0f2;
+  --color-cool-2: #009ae3;
+  --color-cool-3: #0091c2;
+  --color-cool-4: #008492;
+  --color-cool-5: #00735a;
+
+  /* Functional colours outside the palette */
+  --color-danger: #b42318; /* form errors (6.57:1 on white) */
+  --color-live: #b42318; /* LIVE badge in the device mockup, white text */
+
+  /* Device mockup (components/DeviceMockup.tsx): a dark TV, tinted with the deep accent */
+  --color-mk-bezel: #021f17;
+  --color-mk-stand: #0b3a2d;
+  --color-mk-glass: color-mix(in srgb, var(--color-accent-deep) 78%, transparent);
+
+  /* Soft coloured shadows for hover / featured states */
   --shadow-glow:
-    0 18px 45px -18px color-mix(in srgb, var(--color-magenta) 55%, transparent),
-    0 10px 32px -14px color-mix(in srgb, var(--color-azure) 45%, transparent);
+    0 18px 45px -18px color-mix(in srgb, var(--color-primary) 50%, transparent),
+    0 10px 32px -14px color-mix(in srgb, var(--color-cool-2) 30%, transparent);
   --shadow-glow-lg:
-    0 30px 70px -22px color-mix(in srgb, var(--color-magenta) 60%, transparent),
-    0 16px 48px -16px color-mix(in srgb, var(--color-azure) 50%, transparent);
+    0 30px 70px -22px color-mix(in srgb, var(--color-primary) 55%, transparent),
+    0 16px 48px -16px color-mix(in srgb, var(--color-cool-2) 35%, transparent);
   --shadow-glow-warm:
-    0 18px 45px -18px color-mix(in srgb, var(--color-crimson) 50%, transparent),
-    0 10px 32px -14px color-mix(in srgb, var(--color-orchid) 45%, transparent);
+    0 18px 45px -18px color-mix(in srgb, var(--color-warm-2) 70%, transparent),
+    0 10px 32px -14px color-mix(in srgb, var(--color-warm-1) 60%, transparent);
+  --shadow-soft: 0 20px 50px -30px color-mix(in srgb, var(--color-accent) 45%, transparent);
 }
+
+/* Lets components opt into one-off dark styles with `dark:`. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 :root {
   --nav-h: 72px;
-  color-scheme: dark;
+  color-scheme: light;
+  /* Opacity of the warm wash over inner-page header photos */
+  --hero-wash: 0.8;
 
-  /* Generic gradient: hero, page headers, brand accents */
-  --gradient-brand: linear-gradient(120deg, var(--color-crimson) 0%, var(--color-plum) 25%, var(--color-orchid) 50%, var(--color-violet) 75%, var(--color-ink) 100%);
+  /* Generic gradient: hero, main CTA, highlights */
+  --gradient-warm: linear-gradient(135deg, var(--color-warm-1) 0%, var(--color-warm-2) 20%, var(--color-warm-3) 40%, var(--color-warm-4) 60%, var(--color-warm-5) 80%, var(--color-warm-6) 100%);
   /* Same colours, looping back to the start, for the animated (background-position) washes */
-  --gradient-brand-loop: linear-gradient(120deg, var(--color-crimson), var(--color-plum), var(--color-orchid), var(--color-violet), var(--color-steel), var(--color-ink), var(--color-crimson));
-  /* Matching gradient: CTAs, active states, highlighted content */
-  --gradient-accent: linear-gradient(120deg, var(--color-magenta) 0%, var(--color-amethyst) 30%, var(--color-periwinkle) 65%, var(--color-azure) 85%, var(--color-teal) 100%);
-  /* Spot palette: small badges and labels */
-  --gradient-spot: linear-gradient(120deg, var(--color-dusty-rose) 0%, var(--color-blush) 50%, var(--color-teal-light) 100%);
-  /* Light tint for headings and prices: stays readable on dark surfaces */
-  --gradient-heading: linear-gradient(120deg, #fff 0%, var(--color-blush) 55%, var(--color-teal-light) 100%);
-  /* Deep, low-contrast blend for section washes (FAQ, cards) */
-  --gradient-dusk: linear-gradient(160deg, var(--color-violet) 0%, var(--color-steel) 55%, var(--color-ink) 100%);
-  /* Device mockup: play button, active tab, progress fill */
-  --gradient-mk: linear-gradient(90deg, var(--color-mk-pink) 0%, var(--color-mk-purple) 55%, #2563eb 100%);
+  --gradient-warm-loop: linear-gradient(135deg, var(--color-warm-1), var(--color-warm-2), var(--color-warm-3), var(--color-warm-4), var(--color-warm-5), var(--color-warm-6), var(--color-warm-1));
+  /* Matching gradient: card accents (borders, icons, top bars), secondary sections */
+  --gradient-cool: linear-gradient(135deg, var(--color-cool-1) 0%, var(--color-cool-2) 25%, var(--color-cool-3) 50%, var(--color-cool-4) 75%, var(--color-cool-5) 100%);
+  /* Dark brand blend for gradient text (numbers, prices): every stop ≥ 4.5:1 on white */
+  --gradient-ink: linear-gradient(135deg, var(--color-accent) 0%, var(--color-highlight) 50%, var(--color-primary-strong) 100%);
 }
 
-@utility bg-gradient-brand {
-  background-image: var(--gradient-brand);
+/*
+ * Dark theme: deep-green backgrounds (#005b42 family), #c5fcef accent text, #c2a5f2 primary.
+ * Set by the inline script in app/[lang]/layout.tsx (saved choice, else the OS setting) and
+ * by components/ThemeToggle.tsx. Every pair below is ≥ 4.5:1 for text (ratios on --color-bg).
+ */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --hero-wash: 0.35;
+
+  --color-bg: #002219;
+  --color-surface: #003327;
+  --color-card: #003a2b;
+  --color-fg: #e6f7f2; /* 15.3:1 */
+  --color-subtle: #8fc4b8; /* 8.7:1; 6.6:1 on card */
+  --color-muted: #5f9a8c; /* borders, icons (5.2:1) */
+  --color-line: color-mix(in srgb, var(--color-muted) 38%, transparent);
+
+  --color-primary: #a98fd8;
+  --color-primary-strong: #c2a5f2; /* 8:1; 6:1 on card */
+  --color-primary-hover: #d4bff7;
+  --color-on-primary: #1d1233; /* 8.4:1 on #c2a5f2 */
+  --color-accent: #c5fcef; /* headings: 14.9:1 */
+  --color-highlight: #78a0f2; /* 6.5:1 */
+  --color-deep: #00140f; /* dark sections sit below the page tone */
+  --color-accent-deep: #002a20;
+  --color-danger: #ff8a80; /* 7.4:1 */
+
+  --shadow-glow:
+    0 18px 45px -18px color-mix(in srgb, var(--color-primary) 40%, transparent),
+    0 10px 32px -14px rgb(0 0 0 / 0.5);
+  --shadow-glow-lg:
+    0 30px 70px -22px color-mix(in srgb, var(--color-primary) 45%, transparent),
+    0 16px 48px -16px rgb(0 0 0 / 0.55);
+  --shadow-soft: 0 20px 50px -30px rgb(0 0 0 / 0.7);
 }
-@utility bg-gradient-brand-loop {
-  background-image: var(--gradient-brand-loop);
+
+/* Keyboard focus: dark outline for contrast (5.2:1 on white); buttons add the lilac
+   (--color-ring) halo on top of it through `focus-visible:ring-*`. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-primary-strong);
+    outline-offset: 2px;
+  }
 }
-@utility bg-gradient-accent {
-  background-image: var(--gradient-accent);
+
+@utility bg-gradient-warm {
+  background-image: var(--gradient-warm);
 }
-@utility bg-gradient-spot {
-  background-image: var(--gradient-spot);
+@utility bg-gradient-warm-loop {
+  background-image: var(--gradient-warm-loop);
 }
-@utility bg-gradient-heading {
-  background-image: var(--gradient-heading);
+@utility bg-gradient-cool {
+  background-image: var(--gradient-cool);
 }
-@utility bg-gradient-mk {
-  background-image: var(--gradient-mk);
-}
-@utility bg-gradient-dusk {
-  background-image: var(--gradient-dusk);
+@utility bg-gradient-ink {
+  background-image: var(--gradient-ink);
 }
 
 /* Clip the element's background (a bg-gradient-* utility) to its text. */
@@ -125,7 +174,6 @@
 
 @theme {
   --animate-pulse-dot: pulse-dot 2s infinite;
-  --animate-hue-text: hue-text 12s ease-in-out infinite;
   --animate-word-hue: word-hue 8s linear infinite;
   --animate-rainbow: rainbow-shift 14s ease-in-out infinite;
   --animate-scroll-ltr: scroll-ltr 40s linear infinite;
@@ -193,18 +241,12 @@
     0%, 100% { opacity: 1; transform: scale(1); }
     50% { opacity: 0.5; transform: scale(0.8); }
   }
-  /* Only colours with ≥ 3:1 contrast on the dark background (large text). */
-  @keyframes hue-text {
-    0%, 100% { color: var(--color-fg); }
-    25% { color: var(--color-teal-light); }
-    50% { color: var(--color-blush); }
-    75% { color: var(--color-amethyst); }
-  }
+  /* Only colours with ≥ 3:1 contrast on white and on the light hero wash (large text). */
   @keyframes word-hue {
-    0%, 100% { color: var(--color-magenta); }
-    25% { color: var(--color-teal-light); }
-    50% { color: var(--color-amethyst); }
-    75% { color: var(--color-blush); }
+    0%, 100% { color: var(--color-accent); }
+    25% { color: var(--color-primary-strong); }
+    50% { color: var(--color-highlight); }
+    75% { color: var(--color-fg); }
   }
   @keyframes rainbow-shift {
     0%, 100% { background-position: 0% 50%; }

@@ -6,7 +6,7 @@ import { WaveDivider } from "@/components/WaveDivider";
 import { PageHero } from "@/components/PageHero";
 import { PricingSection } from "@/components/PricingSection";
 import { getAboutPage, getInfoSections, getPlanSection, getPlans } from "@/lib/data";
-import { localePath } from "@/lib/i18n";
+import { HREFLANG, localePath } from "@/lib/i18n";
 import { getI18n } from "@/lib/locale";
 import { ORG_ID, WEBSITE_ID } from "@/lib/jsonld";
 import { siteUrl } from "@/lib/sanity/env";
@@ -45,7 +45,7 @@ export default async function AboutPage() {
           "@id": `${url}#webpage`,
           url,
           name: title,
-          inLanguage: locale,
+          inLanguage: HREFLANG[locale],
           description: description || undefined,
           isPartOf: { "@id": WEBSITE_ID },
           about: { "@id": ORG_ID },

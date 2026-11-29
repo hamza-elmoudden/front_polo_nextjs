@@ -3,7 +3,7 @@ import Link from "next/link";
 import { JsonLd } from "@/components/JsonLd";
 import { PageHero } from "@/components/PageHero";
 import { WaveDivider } from "@/components/WaveDivider";
-import { localePath } from "@/lib/i18n";
+import { HREFLANG, localePath } from "@/lib/i18n";
 import { ORG_ID, WEBSITE_ID } from "@/lib/jsonld";
 import { getI18n } from "@/lib/locale";
 import { siteUrl } from "@/lib/sanity/env";
@@ -29,7 +29,7 @@ export default async function PolicyPage() {
           url,
           name: ui.policy.title,
           description: ui.policy.sub,
-          inLanguage: locale,
+          inLanguage: HREFLANG[locale],
           isPartOf: { "@id": WEBSITE_ID },
           publisher: { "@id": ORG_ID },
         }}
@@ -39,8 +39,8 @@ export default async function PolicyPage() {
       <section className={section}>
         <div className="mx-auto grid max-w-[820px] gap-6">
           {ui.policy.sections.map(([title, text]) => (
-            <article key={title} className={`${panel} transition-colors duration-300 hover:border-white/15`}>
-              <h2 className="mb-3 text-[1.2rem] font-extrabold text-white">{title}</h2>
+            <article key={title} className={`${panel} transition-colors duration-300 hover:border-muted/50`}>
+              <h2 className="mb-3 text-[1.2rem] font-extrabold text-accent">{title}</h2>
               <p className={proseText}>{text}</p>
             </article>
           ))}

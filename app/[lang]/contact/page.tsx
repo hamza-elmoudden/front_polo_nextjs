@@ -33,7 +33,7 @@ export default async function ContactPage() {
               <a href={wa} className={`${infoCard} ${infoCardHover} text-fg`} target="_blank" rel="noopener noreferrer">
                 <span className={featureIcon} aria-hidden>💬</span>
                 <div className="break-words whitespace-pre-line">
-                  <h3 className="block text-xs font-semibold tracking-[0.05em] text-muted uppercase">{ui.contact.whatsapp}</h3>
+                  <h3 className="block text-xs font-semibold tracking-[0.05em] text-subtle uppercase">{ui.contact.whatsapp}</h3>
                   {contact?.whatsapp}
                 </div>
               </a>
@@ -42,7 +42,7 @@ export default async function ContactPage() {
               <a href={`mailto:${contact.email}`} className={`${infoCard} ${infoCardHover} text-fg`}>
                 <span className={featureIcon} aria-hidden>✉️</span>
                 <div className="break-words whitespace-pre-line">
-                  <h3 className="block text-xs font-semibold tracking-[0.05em] text-muted uppercase">{ui.contact.emailLabel}</h3>
+                  <h3 className="block text-xs font-semibold tracking-[0.05em] text-subtle uppercase">{ui.contact.emailLabel}</h3>
                   {contact.email}
                 </div>
               </a>
@@ -51,7 +51,7 @@ export default async function ContactPage() {
               <a href={contact.facebook} className={`${infoCard} ${infoCardHover} text-fg`} target="_blank" rel="noopener noreferrer">
                 <span className={featureIcon} aria-hidden>📘</span>
                 <div className="break-words whitespace-pre-line">
-                  <h3 className="block text-xs font-semibold tracking-[0.05em] text-muted uppercase">{ui.contact.facebook}</h3>
+                  <h3 className="block text-xs font-semibold tracking-[0.05em] text-subtle uppercase">{ui.contact.facebook}</h3>
                   {contact.facebook.replace(/^https?:\/\/(www\.)?/, "")}
                 </div>
               </a>
@@ -60,13 +60,13 @@ export default async function ContactPage() {
               <div className={`${infoCard} text-fg`}>
                 <span className={featureIcon} aria-hidden>📍</span>
                 <div className="break-words whitespace-pre-line">
-                  <h3 className="block text-xs font-semibold tracking-[0.05em] text-muted uppercase">{ui.contact.address}</h3>
+                  <h3 className="block text-xs font-semibold tracking-[0.05em] text-subtle uppercase">{ui.contact.address}</h3>
                   {address}
                 </div>
               </div>
             )}
           </div>
-          <ContactForm locale={locale} labels={ui.contact} />
+          <ContactForm locale={locale} labels={ui.contact} trial={ui.trial} />
         </div>
       </section>
     </>

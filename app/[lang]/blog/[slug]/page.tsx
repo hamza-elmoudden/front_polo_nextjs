@@ -6,7 +6,7 @@ import { Suspense } from "react";
 import { JsonLd } from "@/components/JsonLd";
 import { CategoryChips, formatDate } from "@/components/PostCard";
 import { getPost } from "@/lib/data";
-import { altText, localePath } from "@/lib/i18n";
+import { HREFLANG, altText, localePath } from "@/lib/i18n";
 import { getI18n } from "@/lib/locale";
 import { backLink, chip, proseText, sectionTitle, sectionTop } from "@/lib/ui";
 import { ORG_ID } from "@/lib/jsonld";
@@ -15,8 +15,8 @@ import { hasImage, urlFor } from "@/lib/sanity/image";
 import { getRoute, slugParams } from "@/lib/routes";
 import { buildMetadata } from "@/lib/seo";
 
-export async function generateStaticParams() {
-  return slugParams("blog");
+export async function generateStaticParams({ params }: { params: { lang: string } }) {
+  return slugParams("blog", params.lang);
 }
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/blog/[slug]">): Promise<Metadata> {
@@ -74,7 +74,7 @@ async function PostDetails({ params }: Pick<PageProps<"/[lang]/blog/[slug]">, "p
           "@context": "https://schema.org",
           "@type": "BlogPosting",
           "@id": `${url}#article`,
-          inLanguage: locale,
+          inLanguage: HREFLANG[locale],
           headline: title,
           description: tr(post.excerpt) || undefined,
           image: cover ? [cover] : undefined,
@@ -88,7 +88,7 @@ async function PostDetails({ params }: Pick<PageProps<"/[lang]/blog/[slug]">, "p
       <Link href={href("/blog")} className={backLink}>
         {ui.blog.back}
       </Link>
-      <div className="mb-4 flex flex-wrap items-center gap-2 text-[0.78rem] text-muted">
+      <div className="mb-4 flex flex-wrap items-center gap-2 text-[0.78rem] text-subtle">
         <CategoryChips post={post} locale={locale} />
         {post.publishedAt && <time dateTime={post.publishedAt}>{formatDate(post.publishedAt, locale)}</time>}
         {post.author?.name && (
@@ -99,7 +99,7 @@ async function PostDetails({ params }: Pick<PageProps<"/[lang]/blog/[slug]">, "p
       </div>
       <h1 className={sectionTitle}>{title}</h1>
       {tr(post.excerpt) && (
-        <p className={`${proseText} mb-8 text-muted`}>
+        <p className={`${proseText} mb-8 text-subtle`}>
           {tr(post.excerpt)}
         </p>
       )}
