@@ -10,7 +10,7 @@ const NOISE =
   "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")";
 
 const glass =
-  "border border-white/8 bg-mk-glass shadow-[0_24px_60px_-20px_rgb(0_0_0/0.85)] backdrop-blur-[16px]";
+  "border border-white/10 bg-mk-glass shadow-[0_24px_60px_-20px_var(--color-mk-bezel)] backdrop-blur-[16px]";
 const label = "text-[0.6rem] font-bold tracking-[0.08em] uppercase";
 
 /** Max tilt is ±6deg: the pointer offset runs from -0.5 to 0.5 of the box. */
@@ -107,22 +107,22 @@ export function DeviceMockup({ locale }: { locale: Locale }) {
         ref={stageRef}
         role="group"
         aria-label={t(MOCKUP.aria.stage)}
-        className="relative isolate rounded-[28px] border border-white/8 bg-mk-navy px-3 pt-4 pb-6 shadow-[0_40px_100px_-40px_rgb(0_0_0/0.9)] transition-transform duration-300 ease-out @md:px-10 @md:pt-7 @md:pb-8"
+        className="relative isolate rounded-[28px] border border-white/10 bg-accent-deep px-3 pt-4 pb-6 shadow-[0_40px_100px_-40px_var(--color-mk-bezel)] transition-transform duration-300 ease-out @md:px-10 @md:pt-7 @md:pb-8"
       >
         {/* Background: colour glows, grain and vignette. */}
         <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-[inherit]">
-          <div className="absolute -bottom-1/4 -left-1/4 size-3/4 rounded-full bg-mk-pink opacity-35 blur-[90px]" />
-          <div className="absolute -top-1/3 left-1/5 size-2/3 rounded-full bg-mk-purple opacity-40 blur-[90px]" />
-          <div className="absolute top-1/5 -right-1/4 size-2/3 rounded-full bg-mk-blue opacity-30 blur-[90px]" />
+          <div className="absolute -bottom-1/4 -left-1/4 size-3/4 rounded-full bg-warm-2 opacity-35 blur-[90px]" />
+          <div className="absolute -top-1/3 left-1/5 size-2/3 rounded-full bg-primary opacity-40 blur-[90px]" />
+          <div className="absolute top-1/5 -right-1/4 size-2/3 rounded-full bg-cool-2 opacity-30 blur-[90px]" />
           <div className="absolute inset-0 opacity-[0.08] mix-blend-overlay" style={{ backgroundImage: NOISE }} />
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_45%,rgb(0_0_0/0.6)_100%)]" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_45%,color-mix(in_srgb,var(--color-mk-bezel)_60%,transparent)_100%)]" />
         </div>
 
         {/* Stream indicator + tabs, overlapping the top edge of the screen. */}
         <div className="relative z-20 -mb-4 flex flex-wrap items-center justify-between gap-2 @md:-mx-3">
           <Float shown={shown} delay={0} bob={[0, 6]}>
             <p className={`${glass} inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-[0.7rem] font-semibold whitespace-nowrap text-white`}>
-              <LiveDot color="bg-mk-green" />
+              <LiveDot color="bg-tint" />
               {t(MOCKUP.stream)}
             </p>
           </Float>
@@ -142,8 +142,8 @@ export function DeviceMockup({ locale }: { locale: Locale }) {
                     aria-controls={panelId}
                     tabIndex={i === active ? 0 : -1}
                     onClick={() => setActive(i)}
-                    className={`cursor-pointer rounded-full px-3 py-1.5 text-[0.7rem] font-semibold whitespace-nowrap transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-mk-cyan ${
-                      i === active ? "bg-gradient-mk text-white shadow-[0_6px_20px_-6px_var(--color-mk-pink)]" : "text-white/55 hover:text-white"
+                    className={`cursor-pointer rounded-full px-3 py-1.5 text-[0.7rem] font-semibold whitespace-nowrap transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-tint ${
+                      i === active ? "bg-gradient-warm text-on-warm shadow-[0_6px_20px_-6px_var(--color-warm-2)]" : "text-white/75 hover:text-white"
                     }`}
                   >
                     {t(s.tab)}
@@ -156,7 +156,7 @@ export function DeviceMockup({ locale }: { locale: Locale }) {
 
         {/* TV: screen, stand and the cards that overlap its corners. */}
         <div className="relative">
-          <div className="relative z-10 rounded-[20px] border border-white/8 bg-[#05070d] p-1.5 shadow-[0_30px_80px_-20px_rgb(0_0_0/0.95)]">
+          <div className="relative z-10 rounded-[20px] border border-white/10 bg-mk-bezel p-1.5 shadow-[0_30px_80px_-20px_var(--color-mk-bezel)]">
             <div id={panelId} role="tabpanel" aria-labelledby={tabId(active)} className="relative aspect-4/3 overflow-hidden @md:aspect-16/10 rounded-[14px] bg-black">
               {screens.map((s, i) => (
                 <Image
@@ -172,7 +172,7 @@ export function DeviceMockup({ locale }: { locale: Locale }) {
               <div className="absolute inset-0 bg-linear-to-t from-black/85 via-black/30 to-transparent" />
 
               <div className="absolute top-7 left-3 flex gap-2 @md:top-8 @md:left-4">
-                <span className={`${label} inline-flex items-center gap-1.5 rounded-full bg-mk-red px-2.5 py-1 text-white shadow-[0_6px_18px_-6px_var(--color-mk-red)]`}>
+                <span className={`${label} inline-flex items-center gap-1.5 rounded-full bg-live px-2.5 py-1 text-white shadow-[0_6px_18px_-6px_var(--color-live)]`}>
                   <LiveDot color="bg-white" />
                   {t(screen.badges[0])}
                 </span>
@@ -183,12 +183,12 @@ export function DeviceMockup({ locale }: { locale: Locale }) {
 
               <div className="absolute inset-x-0 bottom-0 flex items-end gap-3 p-3 @md:p-5">
                 <div key={screen.id} className="min-w-0 flex-1 animate-fade-up motion-reduce:animate-none">
-                  <p className="truncate text-[0.6rem] font-bold tracking-[0.12em] text-mk-cyan uppercase @md:text-[0.66rem]">{t(screen.eyebrow)}</p>
+                  <p className="truncate text-[0.6rem] font-bold tracking-[0.12em] text-tint uppercase @md:text-[0.66rem]">{t(screen.eyebrow)}</p>
                   <p className="mt-1 text-[0.95rem] leading-tight font-extrabold text-balance text-white @md:text-xl @lg:text-2xl">{t(screen.title)}</p>
                   <p className="mt-1 truncate text-[0.7rem] text-white/60 @max-[19rem]:hidden @md:text-xs">{t(screen.meta)}</p>
                   <div className="mt-3 flex items-center gap-3">
                     <div aria-hidden className="relative h-1.5 flex-1 overflow-hidden rounded-full bg-white/12">
-                      <div className="relative h-full overflow-hidden rounded-full bg-gradient-mk transition-[width] duration-700 ease-out" style={{ width: `${screen.progress}%` }}>
+                      <div className="relative h-full overflow-hidden rounded-full bg-gradient-warm transition-[width] duration-700 ease-out" style={{ width: `${screen.progress}%` }}>
                         <span className="absolute inset-y-0 left-0 w-1/3 animate-shimmer bg-linear-to-r from-transparent via-white/60 to-transparent motion-reduce:hidden" />
                       </div>
                     </div>
@@ -198,7 +198,7 @@ export function DeviceMockup({ locale }: { locale: Locale }) {
                 <button
                   type="button"
                   aria-label={t(MOCKUP.aria.play).replace("{name}", t(screen.title))}
-                  className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full bg-gradient-mk text-white shadow-[0_0_30px_-4px_var(--color-mk-pink)] transition-transform duration-300 hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mk-cyan active:scale-95 @md:size-14"
+                  className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full bg-gradient-warm text-on-warm shadow-[0_0_30px_-4px_var(--color-warm-2)] transition-transform duration-300 hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tint active:scale-95 @md:size-14"
                 >
                   <svg viewBox="0 0 24 24" aria-hidden className="ml-0.5 size-4 fill-current @md:size-5">
                     <path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14Z" />
@@ -208,7 +208,7 @@ export function DeviceMockup({ locale }: { locale: Locale }) {
             </div>
           </div>
           {/* Stand */}
-          <div aria-hidden className="mx-auto h-3 w-14 bg-linear-to-b from-[#1c2232] to-[#0b0e16] [clip-path:polygon(18%_0,82%_0,100%_100%,0_100%)]" />
+          <div aria-hidden className="mx-auto h-3 w-14 bg-linear-to-b from-mk-stand to-mk-bezel [clip-path:polygon(18%_0,82%_0,100%_100%,0_100%)]" />
           <div aria-hidden className="mx-auto h-1.5 w-36 rounded-full bg-linear-to-r from-transparent via-white/25 to-transparent" />
 
           {/* Stacked under the screen on narrow containers; overlapping its corners from @md. */}
@@ -219,7 +219,7 @@ export function DeviceMockup({ locale }: { locale: Locale }) {
                   <Image src={MOCKUP.vod.image} alt={t(MOCKUP.vod.alt)} fill sizes="48px" className="object-cover" />
                 </div>
                 <div className="min-w-0">
-                  <p className={`${label} text-mk-cyan`}>{t(MOCKUP.vod.label)}</p>
+                  <p className={`${label} text-tint`}>{t(MOCKUP.vod.label)}</p>
                   <p className="text-sm font-extrabold text-white">{t(MOCKUP.vod.title)}</p>
                   <p className="truncate text-[0.7rem] text-white/55">{t(MOCKUP.vod.sub)}</p>
                 </div>
@@ -229,12 +229,12 @@ export function DeviceMockup({ locale }: { locale: Locale }) {
               <div className={`${glass} relative flex items-center gap-3 rounded-[18px] p-2.5 pr-4`}>
                 <div className="relative size-12 shrink-0 overflow-hidden rounded-xl">
                   <Image src={MOCKUP.sport.image} alt={t(MOCKUP.sport.alt)} fill sizes="48px" className="object-cover" />
-                  <span className="absolute bottom-1 left-1 rounded-sm bg-mk-red px-1 text-[0.5rem] leading-[1.4] font-bold tracking-[0.08em] text-white uppercase">
+                  <span className="absolute bottom-1 left-1 rounded-sm bg-live px-1 text-[0.5rem] leading-[1.4] font-bold tracking-[0.08em] text-white uppercase">
                     {t(MOCKUP.sport.live)}
                   </span>
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className={`${label} pr-12 text-mk-pink`}>{t(MOCKUP.sport.label)}</p>
+                  <p className={`${label} pr-12 text-warm-2`}>{t(MOCKUP.sport.label)}</p>
                   <p className="truncate text-sm font-extrabold text-white">{t(MOCKUP.sport.title)}</p>
                   <p className="truncate text-[0.7rem] text-white/55">{t(MOCKUP.sport.sub)}</p>
                 </div>
@@ -260,7 +260,7 @@ export function DeviceMockup({ locale }: { locale: Locale }) {
             type="button"
             onClick={scrollNext}
             aria-label={t(MOCKUP.aria.scroll)}
-            className={`${glass} grid size-10 cursor-pointer place-items-center rounded-full text-white/80 transition-colors duration-300 hover:text-white focus-visible:outline-2 focus-visible:outline-mk-cyan`}
+            className={`${glass} grid size-10 cursor-pointer place-items-center rounded-full text-white/80 transition-colors duration-300 hover:text-white focus-visible:outline-2 focus-visible:outline-tint`}
           >
             <svg viewBox="0 0 24 24" aria-hidden className="size-4 fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round]">
               <path d="M12 5v14M6 13l6 6 6-6" />
