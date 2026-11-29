@@ -72,10 +72,10 @@
   <xsl:template match="s:urlset">
     <div class="stats">
       <span class="stat"><b><xsl:value-of select="count(s:url)"/></b>URLs</span>
-      <span class="stat"><b><xsl:value-of select="count(s:url[xhtml:link[@hreflang='en'][@href = ../s:loc]])"/></b>English</span>
-      <span class="stat"><b><xsl:value-of select="count(s:url[xhtml:link[@hreflang='pl'][@href = ../s:loc]])"/></b>Polish</span>
-      <span class="stat"><b><xsl:value-of select="count(s:url[xhtml:link[@hreflang='tr'][@href = ../s:loc]])"/></b>Turkish</span>
-      <span class="stat"><b><xsl:value-of select="count(s:url[xhtml:link[@hreflang='de'][@href = ../s:loc]])"/></b>German</span>
+      <span class="stat"><b><xsl:value-of select="count(s:url[xhtml:link[starts-with(@hreflang, 'en-')][@href = ../s:loc]])"/></b>English</span>
+      <span class="stat"><b><xsl:value-of select="count(s:url[xhtml:link[starts-with(@hreflang, 'pl-')][@href = ../s:loc]])"/></b>Polish</span>
+      <span class="stat"><b><xsl:value-of select="count(s:url[xhtml:link[starts-with(@hreflang, 'tr-')][@href = ../s:loc]])"/></b>Turkish</span>
+      <span class="stat"><b><xsl:value-of select="count(s:url[xhtml:link[starts-with(@hreflang, 'de-')][@href = ../s:loc]])"/></b>German</span>
     </div>
     <div class="table">
       <table>
@@ -96,7 +96,7 @@
                   </div>
                 </xsl:if>
               </td>
-              <td><span class="lang lang-{$lang}"><xsl:value-of select="$lang"/></span></td>
+              <td><span class="lang lang-{substring-before(concat($lang, '-'), '-')}"><xsl:value-of select="$lang"/></span></td>
               <td class="date"><xsl:value-of select="substring(s:lastmod, 1, 10)"/></td>
               <td class="num">
                 <span class="bar"><i style="width:{s:priority * 100}%"/></span>
