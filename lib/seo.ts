@@ -1,16 +1,17 @@
 import type { Metadata } from "next";
-import { LOCALES, localePath, preferredLocale, t, type Locale } from "./i18n";
+import { HREFLANG, LOCALE_PREFIX, LOCALES, OG_LOCALE, localePath, preferredLocale, t, type Locale } from "./i18n";
 import { siteUrl } from "./sanity/env";
 import { hasImage, urlFor } from "./sanity/image";
 import type { Seo } from "./sanity/types";
 import { SITE_NAME } from "./site";
 
 /**
- * `path` is the locale-less app path, e.g. "/plans".
+ * `path` is the locale-less app path, e.g. "/plans", or one path per language for
+ * documents with a localized slug (see `slugPaths()`).
  * `locales` lists the languages that have their own content (default: both). A page viewed in
  * a language it lacks only shows fallback text, so it canonicalizes to a language that has it.
  */
-type Fallback = { title?: string; description?: string; path: string; locales?: readonly Locale[] };
+type Fallback = { title?: string; description?: string; path: string | Record<Locale, string>; locales?: readonly Locale[] };
 
 /**
  * Resolves the editor-written `seo.canonicalUrl` for one language. Editors enter
@@ -28,8 +29,16 @@ export function resolveCanonical(raw: string | null | undefined, locale: Locale)
   }
   if (url.origin !== new URL(siteUrl).origin) return url.href;
   const path = url.pathname.replace(/\/$/, "") || "/";
-  const localized = /^\/(en|pl)(\/|$)/.test(path) ? path : localePath(locale, path);
+  const localized = LOCALE_PREFIX.test(path) ? path : localePath(locale, path);
   return `${siteUrl}${localized}${url.search}`;
+}
+
+/** SEO keywords in `locale`, falling back to the other language (legacy documents store a plain list). */
+function keywordsFor(keywords: NonNullable<Seo>["keywords"], locale: Locale) {
+  if (!keywords) return undefined;
+  if (Array.isArray(keywords)) return keywords;
+  const list = keywords[locale]?.length ? keywords[locale] : LOCALES.map((l) => keywords[l]).find((k) => k?.length);
+  return list?.length ? list : undefined;
 }
 
 /** Maps a Sanity `seo` object onto Next metadata, with page-level fallbacks. */
@@ -38,10 +47,11 @@ export function buildMetadata(seo: Seo | undefined, fallback: Fallback, locale: 
   const title = tr(seo?.metaTitle) || fallback.title || SITE_NAME;
   const description = tr(seo?.metaDescription) || fallback.description || undefined;
   const available = fallback.locales?.length ? fallback.locales : LOCALES;
-  const url = (l: Locale) => `${siteUrl}${localePath(l, fallback.path)}`;
+  const pathFor = (l: Locale) => (typeof fallback.path === "string" ? fallback.path : fallback.path[l]);
+  const url = (l: Locale) => `${siteUrl}${localePath(l, pathFor(l))}`;
   const canonicalLocale = available.includes(locale) ? locale : preferredLocale(available);
   const canonical = resolveCanonical(seo?.canonicalUrl, canonicalLocale) || url(canonicalLocale);
-  const languages: Record<string, string> = Object.fromEntries(available.map((l) => [l, url(l)]));
+  const languages: Record<string, string> = Object.fromEntries(available.map((l) => [HREFLANG[l], url(l)]));
   languages["x-default"] = url(preferredLocale(available));
   const ogImage = hasImage(seo?.ogImage)
     ? urlFor(seo.ogImage).width(1200).height(630).fit("crop").url()
@@ -51,7 +61,7 @@ export function buildMetadata(seo: Seo | undefined, fallback: Fallback, locale: 
     // An editor-written metaTitle is used verbatim; fallbacks get the "| IPTV Pro" template.
     title: tr(seo?.metaTitle) ? { absolute: title } : title,
     description,
-    keywords: seo?.keywords?.length ? seo.keywords : undefined,
+    keywords: keywordsFor(seo?.keywords, locale),
     alternates: { canonical, languages },
     robots: seo?.noIndex ? { index: false, follow: false } : undefined,
     openGraph: {
@@ -59,8 +69,8 @@ export function buildMetadata(seo: Seo | undefined, fallback: Fallback, locale: 
       description: tr(seo?.ogDescription) || description,
       url: canonical,
       siteName: SITE_NAME,
-      locale: locale === "pl" ? "pl_PL" : "en_US",
-      alternateLocale: locale === "pl" ? "en_US" : "pl_PL",
+      locale: OG_LOCALE[locale],
+      alternateLocale: available.filter((l) => l !== locale).map((l) => OG_LOCALE[l]),
       // Next's openGraph types have no "product"; product pages fall back to "website".
       type: seo?.ogType === "article" ? "article" : "website",
       images: ogImage ? [{ url: ogImage, width: 1200, height: 630 }] : undefined,

@@ -1,7 +1,12 @@
 // Mirrors the Studio schema in ../iptv-polanda/schemaTypes.
-// Every translatable field is a `localeString` / `localeText` object: { en, pl }.
+// Every translatable field is a `localeString` / `localeText` object: { en, pl, tr, de }.
 
-export type LocaleValue = { en?: string; pl?: string } | null | undefined;
+type Lang = "en" | "pl" | "tr" | "de";
+
+export type LocaleValue = { [L in Lang]?: string | null } | null | undefined;
+
+/** `localeTags`: one list per language. */
+export type LocaleTags = { [L in Lang]?: string[] | null } | null | undefined;
 
 export type SanityImage = {
   _type?: "image";
@@ -13,7 +18,8 @@ export type SanityImage = {
 export type Seo = {
   metaTitle?: LocaleValue;
   metaDescription?: LocaleValue;
-  keywords?: string[];
+  /** `localeTags` (a plain string[] in documents saved before keywords were translated). */
+  keywords?: LocaleTags | string[];
   canonicalUrl?: string;
   noIndex?: boolean;
   ogTitle?: LocaleValue;
@@ -83,7 +89,8 @@ export type Plan = {
   oldPrice?: number;
   image?: SanityImage;
   salesCount?: number;
-  slug?: string;
+  /** `localeSlug`, projected to plain strings: { en, pl, tr, de }. */
+  slug?: LocaleValue;
   seo?: Seo;
 };
 
@@ -107,10 +114,10 @@ export type Post = {
 
 /** Shape of ROUTE_INDEX_QUERY (only what sitemaps and static params need). */
 type Indexing = { _updatedAt: string; noIndex: boolean; canonicalUrl?: string | null };
-type Availability = { en: boolean; pl: boolean };
+type Availability = Record<Lang, boolean>;
 
 export type RouteIndexData = {
   singletons: (Indexing & { _type: "homePage" | "aboutPage" | "faqPage" | "blogPage" | "contactInfo" })[];
-  plans: (Indexing & Availability & { slug: string; title?: LocaleValue; price?: number; currency?: string })[];
+  plans: (Indexing & Availability & { slug: LocaleValue; title?: LocaleValue; price?: number; currency?: string })[];
   posts: (Indexing & Availability & { slug: string; title?: LocaleValue; publishedAt?: string })[];
 };

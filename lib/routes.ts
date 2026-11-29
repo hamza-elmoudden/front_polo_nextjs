@@ -1,7 +1,7 @@
 import "server-only";
 
 import { getRouteIndexData } from "./data";
-import { LOCALES, localePath, preferredLocale, type Locale } from "./i18n";
+import { HREFLANG, LOCALES, localePath, preferredLocale, slugPaths, type Locale } from "./i18n";
 import { siteUrl } from "./sanity/env";
 import { resolveCanonical } from "./seo";
 import type { LocaleValue } from "./sanity/types";
@@ -18,8 +18,8 @@ export type PageKey = "home" | "about" | "faq" | "blog" | "contact" | "policy" |
 
 export type RouteEntry = {
   section: Section;
-  /** Locale-less app path, e.g. "/blog/my-post". */
-  path: string;
+  /** Locale-less app path per language, e.g. "/blog/my-post". Plans have a slug per language. */
+  paths: Record<Locale, string>;
   /** Static pages: key into the `nav` / `sitemap` dictionary for the link label. */
   pageKey?: PageKey;
   /** Content documents: the localized title. */
@@ -49,15 +49,20 @@ function latest(...dates: (string | undefined | null)[]) {
 type Indexing = { noIndex?: boolean; canonicalUrl?: string | null };
 
 /** A URL goes in the sitemap only if it's indexable and is its own canonical. */
-function indexedLocales(path: string, locales: Locale[], doc: Indexing | undefined) {
+function indexedLocales(paths: Record<Locale, string>, locales: Locale[], doc: Indexing | undefined) {
   if (doc?.noIndex) return [];
   return locales.filter((l) => {
     const canonical = resolveCanonical(doc?.canonicalUrl, l);
-    return !canonical || canonical === absoluteUrl(l, path);
+    return !canonical || canonical === absoluteUrl(l, paths[l]);
   });
 }
 
-function availability(doc: { en: boolean; pl: boolean }): Locale[] {
+/** The same path in every language. */
+function samePath(path: string) {
+  return Object.fromEntries(LOCALES.map((l) => [l, path])) as Record<Locale, string>;
+}
+
+function availability(doc: Record<Locale, boolean>): Locale[] {
   return LOCALES.filter((l) => doc[l]);
 }
 
@@ -79,10 +84,10 @@ export async function getRouteIndex(): Promise<RouteEntry[]> {
     priority: number,
   ): RouteEntry => ({
     section: "pages",
-    path,
+    paths: samePath(path),
     pageKey,
     locales: all,
-    indexed: indexedLocales(path, all, doc),
+    indexed: indexedLocales(samePath(path), all, doc),
     lastModified,
     changeFrequency,
     priority,
@@ -105,14 +110,14 @@ export async function getRouteIndex(): Promise<RouteEntry[]> {
   ];
 
   const planEntries: RouteEntry[] = plans.map((p) => {
-    const path = `/plans/${p.slug}`;
+    const paths = slugPaths("/plans", p.slug);
     const locales = availability(p);
     return {
       section: "plans",
-      path,
+      paths,
       title: p.title,
       locales,
-      indexed: indexedLocales(path, locales, p),
+      indexed: indexedLocales(paths, locales, p),
       lastModified: p._updatedAt,
       changeFrequency: "weekly",
       priority: 0.9,
@@ -122,14 +127,14 @@ export async function getRouteIndex(): Promise<RouteEntry[]> {
   });
 
   const postEntries: RouteEntry[] = posts.map((p) => {
-    const path = `/blog/${p.slug}`;
+    const paths = samePath(`/blog/${p.slug}`);
     const locales = availability(p);
     return {
       section: "blog",
-      path,
+      paths,
       title: p.title,
       locales,
-      indexed: indexedLocales(path, locales, p),
+      indexed: indexedLocales(paths, locales, p),
       lastModified: latest(p._updatedAt, p.publishedAt),
       changeFrequency: "monthly",
       priority: 0.6,
@@ -143,20 +148,24 @@ export async function getRouteIndex(): Promise<RouteEntry[]> {
   return [...content, sitemapPage];
 }
 
-/** The entry for one locale-less path, e.g. "/plans/basic". */
+/** The entry for one locale-less path in any language, e.g. "/plans/basic". */
 export async function getRoute(path: string) {
-  return (await getRouteIndex()).find((e) => e.path === path);
+  return (await getRouteIndex()).find((e) => LOCALES.some((l) => e.paths[l] === path));
 }
 
 // Cache Components needs at least one param at build time; the placeholder
 // covers an empty dataset and resolves to notFound().
 const PLACEHOLDER = "__placeholder__";
 
-/** `generateStaticParams` for `/[lang]/plans/[slug]` and `/[lang]/blog/[slug]`. */
-export async function slugParams(section: "plans" | "blog") {
+/**
+ * `generateStaticParams` for `/[lang]/plans/[slug]` and `/[lang]/blog/[slug]`:
+ * the slugs of `locale` (plans have one per language).
+ */
+export async function slugParams(section: "plans" | "blog", locale: string) {
   const prefix = `/${section}/`;
-  const slugs = (await getRouteIndex()).filter((e) => e.section === section).map((e) => e.path.slice(prefix.length));
-  return (slugs.length ? slugs : [PLACEHOLDER]).map((slug) => ({ slug }));
+  const lang: Locale = (LOCALES as readonly string[]).includes(locale) ? (locale as Locale) : LOCALES[0];
+  const slugs = (await getRouteIndex()).filter((e) => e.section === section).map((e) => e.paths[lang].slice(prefix.length));
+  return (slugs.length ? [...new Set(slugs)] : [PLACEHOLDER]).map((slug) => ({ slug }));
 }
 
 /** One sitemap `<url>` per indexed language, each listing all its indexed siblings as alternates. */
@@ -171,12 +180,13 @@ export type SitemapUrl = {
 
 export async function getSitemapUrls(): Promise<SitemapUrl[]> {
   return (await getRouteIndex()).flatMap((entry) => {
-    const alternates: SitemapUrl["alternates"] = entry.indexed.map((l) => ({ hreflang: l, href: absoluteUrl(l, entry.path) }));
+    const alternates: SitemapUrl["alternates"] = entry.indexed.map((l) => ({ hreflang: HREFLANG[l], href: absoluteUrl(l, entry.paths[l]) }));
     if (alternates.length) {
-      alternates.push({ hreflang: "x-default", href: absoluteUrl(preferredLocale(entry.indexed), entry.path) });
+      const fallback = preferredLocale(entry.indexed);
+      alternates.push({ hreflang: "x-default", href: absoluteUrl(fallback, entry.paths[fallback]) });
     }
     return entry.indexed.map((locale) => ({
-      loc: absoluteUrl(locale, entry.path),
+      loc: absoluteUrl(locale, entry.paths[locale]),
       locale,
       lastModified: entry.lastModified,
       changeFrequency: entry.changeFrequency,

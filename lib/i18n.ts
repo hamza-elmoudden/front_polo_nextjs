@@ -1,19 +1,49 @@
 import type { LocaleValue } from "./sanity/types";
 
-export const LOCALES = ["en", "pl"] as const;
+/** Site languages, in the order the language switcher shows them. Must match the Studio's SUPPORTED_LANGUAGES. */
+export const LOCALES = ["en", "pl", "tr", "de"] as const;
 export type Locale = (typeof LOCALES)[number];
-
-/** Language that locale-less URLs open in (NEXT_PUBLIC_SITE_LOCALE, default "pl"). */
-export const DEFAULT_LOCALE: Locale = process.env.NEXT_PUBLIC_SITE_LOCALE === "en" ? "en" : "pl";
 
 export function isLocale(value: unknown): value is Locale {
   return typeof value === "string" && (LOCALES as readonly string[]).includes(value);
 }
 
-/** Reads a Sanity localeString/localeText in `locale`, falling back to the other language. */
+/** Language that locale-less URLs open in (NEXT_PUBLIC_SITE_LOCALE, default "pl"). */
+export const DEFAULT_LOCALE: Locale = isLocale(process.env.NEXT_PUBLIC_SITE_LOCALE) ? process.env.NEXT_PUBLIC_SITE_LOCALE : "pl";
+
+/**
+ * The country each language targets (ISO 3166-1 alpha-2). The URL prefix stays the bare
+ * language (/de, /pl…); search engines get the language-COUNTRY pair through `hreflang`,
+ * `<html lang>`, `og:locale` and JSON-LD. Must match `country` in the Studio's SUPPORTED_LANGUAGES.
+ */
+export const LOCALE_COUNTRY: Record<Locale, { code: string; name: string }> = {
+  en: { code: "GB", name: "United Kingdom" },
+  pl: { code: "PL", name: "Poland" },
+  tr: { code: "TR", name: "Turkey" },
+  de: { code: "DE", name: "Germany" },
+};
+
+/** BCP 47 language-region tag ("de-DE"), used for hreflang, `<html lang>`, Intl and JSON-LD `inLanguage`. */
+export const HREFLANG = Object.fromEntries(
+  LOCALES.map((l) => [l, `${l}-${LOCALE_COUNTRY[l].code}`]),
+) as Record<Locale, string>;
+
+/** BCP 47 tag for Intl (dates). */
+export const INTL_LOCALE = HREFLANG;
+
+/** Open Graph `og:locale` values ("de_DE"). */
+export const OG_LOCALE = Object.fromEntries(LOCALES.map((l) => [l, HREFLANG[l].replace("-", "_")])) as Record<Locale, string>;
+
+/** Matches a leading locale segment: "/pl", "/de/plans"… */
+export const LOCALE_PREFIX = new RegExp(`^/(${LOCALES.join("|")})(?=/|$)`);
+
+/**
+ * Reads a Sanity localeString/localeText in `locale`. Missing translations fall back
+ * to English, then Polish, then any language that is filled in.
+ */
 export function t(field: LocaleValue, locale: Locale): string {
   if (!field) return "";
-  return field[locale] || field.en || field.pl || "";
+  return field[locale] || field.en || field.pl || LOCALES.map((l) => field[l]).find(Boolean) || "";
 }
 
 /** Prefixes an app path with the locale: ("pl", "/plans") → "/pl/plans", ("en", "/#plans") → "/en#plans". */
@@ -21,6 +51,11 @@ export function localePath(locale: Locale, path: string) {
   if (path === "/" || path === "") return `/${locale}`;
   if (path.startsWith("/#") || path.startsWith("/?")) return `/${locale}${path.slice(1)}`;
   return `/${locale}${path}`;
+}
+
+/** Locale-less path per language for a document with a localized slug: ("/plans", { en: "a", pl: "b" }) → { en: "/plans/a", pl: "/plans/b" }. */
+export function slugPaths(prefix: string, slug: LocaleValue): Record<Locale, string> {
+  return Object.fromEntries(LOCALES.map((l) => [l, `${prefix}/${t(slug, l)}`])) as Record<Locale, string>;
 }
 
 /**
@@ -33,7 +68,7 @@ export function preferredLocale(available: readonly Locale[]): Locale {
 
 /** Swaps the locale segment of a pathname (used by the language switcher). */
 export function switchLocalePath(pathname: string, to: Locale) {
-  const rest = pathname.replace(/^\/(en|pl)(?=\/|$)/, "");
+  const rest = pathname.replace(LOCALE_PREFIX, "");
   return `/${to}${rest}`;
 }
 
@@ -83,6 +118,7 @@ const dictionary = {
       sub: "Live TV, movies, sports and 4K streaming on every device — all in a single plan.",
     },
     language: "Language",
+    darkMode: "Dark mode",
     about: {
       label: "About Us",
       title: "An Entertainment Experience Like No Other",
@@ -148,6 +184,16 @@ const dictionary = {
       facebook: "Facebook",
       address: "Address",
     },
+    trial: {
+      label: "Free Trial",
+      title: "Try It Free for 24 Hours",
+      sub: "Not sure yet? Test every channel, movie and series on your own devices for a full day — no payment, no commitment.",
+      perks: ["All channels & VOD", "Full HD & 4K quality", "No payment needed"],
+      cta: "Get my free trial",
+      subject: "Free 24h trial",
+      note: "Leave your email and phone number. The number must be on WhatsApp: we send your trial access there.",
+      phone: "WhatsApp number",
+    },
     form: {
       required: "Please fill in all required fields.",
       invalidEmail: "Please enter a valid email address.",
@@ -193,7 +239,7 @@ const dictionary = {
       pages: "Pages",
       plans: "Plans",
       blog: "Blog articles",
-      otherLanguage: "Available in Polish only",
+      otherLanguage: "Not yet available in your language",
       updated: "Updated",
     },
     notFound: {
@@ -248,6 +294,7 @@ const dictionary = {
       sub: "Telewizja na żywo, filmy, sport i streaming 4K na każdym urządzeniu — w jednym pakiecie.",
     },
     language: "Język",
+    darkMode: "Tryb ciemny",
     about: {
       label: "O nas",
       title: "Rozrywka, jakiej jeszcze nie znasz",
@@ -313,6 +360,16 @@ const dictionary = {
       facebook: "Facebook",
       address: "Adres",
     },
+    trial: {
+      label: "Darmowy test",
+      title: "Przetestuj za darmo przez 24 godziny",
+      sub: "Nie masz pewności? Sprawdź wszystkie kanały, filmy i seriale na swoich urządzeniach przez cały dzień — bez płatności i zobowiązań.",
+      perks: ["Wszystkie kanały i VOD", "Jakość Full HD i 4K", "Bez płatności"],
+      cta: "Odbierz darmowy test",
+      subject: "Darmowy test 24h",
+      note: "Podaj e-mail i numer telefonu. Numer musi mieć WhatsApp — tam wyślemy dostęp testowy.",
+      phone: "Numer WhatsApp",
+    },
     form: {
       required: "Uzupełnij wszystkie wymagane pola.",
       invalidEmail: "Podaj poprawny adres e-mail.",
@@ -358,7 +415,7 @@ const dictionary = {
       pages: "Strony",
       plans: "Pakiety",
       blog: "Artykuły na blogu",
-      otherLanguage: "Dostępne tylko po angielsku",
+      otherLanguage: "Jeszcze niedostępne w Twoim języku",
       updated: "Aktualizacja",
     },
     notFound: {
@@ -366,6 +423,358 @@ const dictionary = {
       text: "Strona, której szukasz, nie istnieje lub została przeniesiona.",
       back: "Wróć na stronę główną",
       redirect: "Przekierowanie na stronę główną za {s} s…",
+    },
+  },
+  tr: {
+    nav: {
+      home: "Ana Sayfa",
+      about: "Hakkımızda",
+      plans: "Paketler",
+      faq: "SSS",
+      blog: "Blog",
+      contact: "İletişim",
+    },
+    subscribeNow: "Hemen Abone Ol",
+    explorePlans: "Paketleri İncele",
+    contactUs: "Bize Ulaşın",
+    menu: "Menü",
+    backToTop: "Başa dön",
+    hero: {
+      badge: "Profesyonel IPTV Hizmeti",
+      title: "Sınırsız Bir Eğlence Dünyasını Keşfedin",
+      desc: "Binlerce canlı kanal, film ve diziyi her zaman, her yerde muhteşem kalitede izleyin.",
+      stats: [
+        ["+10K", "Canlı Kanal"],
+        ["4K", "Görüntü Kalitesi"],
+        ["24/7", "Destek"],
+        ["99%", "Kesintisiz Hizmet"],
+      ],
+    },
+    channelsLabel: "Dahil olan kanallar",
+    alt: {
+      hero: "IPTV Polonya: Smart TV'de canlı Polonya kanalları, spor ve filmler",
+      channel: "{name} logosu – IPTV Polonya'da canlı TV kanalı",
+      movie: "{name} afişi – IPTV Polonya ile izleyin",
+      plan: "{name} – IPTV Polonya abonelik paketi",
+      post: "{name} – IPTV Polonya blogu",
+      section: "{name} – IPTV Polonya yayın hizmeti",
+    },
+    movies: {
+      label: "Filmler ve Diziler",
+      title: "Gişe Rekortmenleri ve Popüler Diziler",
+      sub: "En yeni filmler ve en sevilen diziler, istediğiniz an izlemeye hazır.",
+    },
+    features: {
+      label: "Neden biz",
+      title: "İhtiyacınız Olan Her Şey Tek Abonelikte",
+      sub: "Canlı TV, filmler, spor ve 4K yayın her cihazda — hepsi tek pakette.",
+    },
+    language: "Dil",
+    darkMode: "Karanlık mod",
+    about: {
+      label: "Hakkımızda",
+      title: "Eşi Benzeri Olmayan Bir Eğlence Deneyimi",
+      imageAlt: "Smart TV, telefon ve tablette IPTV Polonya yayın hizmeti",
+    },
+    plans: {
+      label: "Paketler",
+      title: "Size Uygun Paketi Seçin",
+      sub: "İhtiyaçlarınıza göre hazırlanmış esnek paketlerle en iyi yayın deneyimini yaşayın.",
+      bestSeller: "⭐ En Çok Satan",
+      sold: "satıldı",
+      save: "Tasarruf",
+      showDetails: "Detayları göster",
+      hideDetails: "Detayları gizle",
+      prev: "Önceki paketler",
+      next: "Sonraki paketler",
+      empty: "Paketler yakında burada olacak.",
+      oneTime: "Tek seferlik ödeme",
+    },
+    faq: {
+      label: "SSS",
+      title: "Bilmeniz Gereken Her Şey",
+      empty: "Henüz soru yok.",
+    },
+    blog: {
+      label: "Blog",
+      title: "Haberler ve Rehberler",
+      readMore: "Devamını oku →",
+      empty: "Henüz yayınlanmış makale yok.",
+      back: "← Bloga dön",
+      prev: "← Daha yeni",
+      next: "Daha eski →",
+      by: "yazar:",
+    },
+    order: {
+      title: "Bu paketi sipariş et",
+      sub: "Bilgilerinizi bırakın, aboneliğinizi etkinleştirmek için sizinle iletişime geçelim.",
+      fullname: "Ad soyad",
+      phone: "Telefon",
+      phoneCode: "Ülke kodu",
+      email: "E-posta",
+      submit: "Sipariş ver",
+      sending: "Gönderiliyor…",
+      success: "Teşekkürler! Siparişiniz alındı. En kısa sürede sizinle iletişime geçeceğiz.",
+      whatsapp: "WhatsApp'tan yazın",
+      back: "← Tüm paketler",
+    },
+    contact: {
+      label: "İletişim",
+      title: "Bizimle İletişime Geçin",
+      sub: "Paket veya kurulum hakkında sorunuz mu var? Bize yazın, hızlıca yanıt verelim.",
+      fullname: "Ad soyad",
+      phone: "Telefon",
+      phoneCode: "Ülke kodu",
+      email: "E-posta",
+      subject: "Konu",
+      message: "Mesaj",
+      submit: "Mesaj gönder",
+      sending: "Gönderiliyor…",
+      success: "Teşekkürler! Mesajınız gönderildi.",
+      whatsapp: "WhatsApp",
+      emailLabel: "E-posta",
+      facebook: "Facebook",
+      address: "Adres",
+    },
+    trial: {
+      label: "Ücretsiz Deneme",
+      title: "24 Saat Ücretsiz Deneyin",
+      sub: "Emin değil misiniz? Tüm kanalları, filmleri ve dizileri kendi cihazlarınızda bir gün boyunca test edin — ödeme yok, taahhüt yok.",
+      perks: ["Tüm kanallar ve VOD", "Full HD ve 4K kalite", "Ödeme gerekmez"],
+      cta: "Ücretsiz denememi al",
+      subject: "24 saat ücretsiz deneme",
+      note: "E-posta adresinizi ve telefon numaranızı bırakın. Numara WhatsApp'ta kayıtlı olmalı: deneme erişiminizi oraya gönderiyoruz.",
+      phone: "WhatsApp numarası",
+    },
+    form: {
+      required: "Lütfen tüm zorunlu alanları doldurun.",
+      invalidEmail: "Lütfen geçerli bir e-posta adresi girin.",
+      invalidPhone: "Lütfen geçerli bir telefon numarası girin.",
+      failed: "Bir şeyler ters gitti. Lütfen tekrar deneyin veya WhatsApp'tan bize ulaşın.",
+    },
+    footer: {
+      quickLinks: "Hızlı Bağlantılar",
+      contact: "Bize Ulaşın",
+      rights: "Tüm hakları saklıdır",
+      tagline: "Sınırsız Eğlence 🎬",
+      sitemap: "Site haritası",
+      policy: "İade Politikası",
+      desc: "Zengin içerik ve her ekranda zahmetsiz yayın sunan premium IPTV.",
+    },
+    policy: {
+      label: "Politika",
+      title: "Teslimat ve İade Politikası",
+      sub: "Aboneliğinizi nasıl aldığınız, ücretsiz deneme ve iadelerin nasıl işlediği.",
+      sections: [
+        [
+          "📩 Teslimat",
+          "IPTV Pro dijital bir hizmettir: hiçbir şey kargoyla gönderilmez. Ödemeniz onaylandıktan sonra aktivasyon kodunuzu ve kurulum talimatlarını e-posta veya WhatsApp ile göndeririz. Teslimat ücretsizdir ve genellikle birkaç dakika, en fazla 24 saat sürer.",
+        ],
+        [
+          "🎁 1 günlük ücretsiz deneme",
+          "Satın almadan önce kanalları, görüntü kalitesini ve kendi cihazlarınızdaki kararlılığı kontrol edebilmeniz için 24 saatlik ücretsiz test isteyebilirsiniz. Deneme talebi için bizimle iletişime geçin.",
+        ],
+        [
+          "💸 İadeler",
+          "Satın alımınızdan sonraki 6 gün içinde tam iade talep edebilirsiniz. Bunun için sipariş bilgilerinizle birlikte e-posta veya WhatsApp üzerinden bize ulaşın. İadeler ücretsizdir ve orijinal ödeme yönteminize yapılır.",
+        ],
+        [
+          "📞 Sorular",
+          "Anlaşılmayan bir şey olursa bizimle iletişime geçin, size yardımcı olalım.",
+        ],
+      ],
+    },
+    sitemap: {
+      label: "Site haritası",
+      title: "Site haritası",
+      sub: "Sitemizin tüm sayfaları tek bir yerde: paketler, rehberler ve yardım.",
+      pages: "Sayfalar",
+      plans: "Paketler",
+      blog: "Blog yazıları",
+      otherLanguage: "Henüz dilinizde mevcut değil",
+      updated: "Güncellendi",
+    },
+    notFound: {
+      title: "Sayfa bulunamadı",
+      text: "Aradığınız sayfa mevcut değil veya taşınmış.",
+      back: "Ana sayfaya dön",
+      redirect: "{s} sn içinde ana sayfaya yönlendiriliyorsunuz…",
+    },
+  },
+  de: {
+    nav: {
+      home: "Startseite",
+      about: "Über uns",
+      plans: "Pakete",
+      faq: "FAQ",
+      blog: "Blog",
+      contact: "Kontakt",
+    },
+    subscribeNow: "Jetzt abonnieren",
+    explorePlans: "Pakete ansehen",
+    contactUs: "Kontakt aufnehmen",
+    menu: "Menü",
+    backToTop: "Nach oben",
+    hero: {
+      badge: "Professioneller IPTV-Service",
+      title: "Erlebe eine Welt grenzenloser Unterhaltung",
+      desc: "Tausende Live-Sender, Filme und Serien in beeindruckender Qualität – jederzeit und überall.",
+      stats: [
+        ["+10K", "Live-Sender"],
+        ["4K", "Bildqualität"],
+        ["24/7", "Support"],
+        ["99%", "Verfügbarkeit"],
+      ],
+    },
+    channelsLabel: "Enthaltene Sender",
+    alt: {
+      hero: "IPTV Polen: polnische Live-Sender, Sport und Filme auf einem Smart TV",
+      channel: "{name}-Logo – Live-TV-Sender bei IPTV Polen",
+      movie: "{name}-Poster – streamen mit IPTV Polen",
+      plan: "{name} – Abo-Paket von IPTV Polen",
+      post: "{name} – Blog von IPTV Polen",
+      section: "{name} – Streaming-Dienst IPTV Polen",
+    },
+    movies: {
+      label: "Filme & Serien",
+      title: "Blockbuster und Erfolgsserien",
+      sub: "Die neuesten Filme und beliebtesten Serien, jederzeit bereit zum Streamen.",
+    },
+    features: {
+      label: "Warum wir",
+      title: "Alles, was du brauchst, in einem Abo",
+      sub: "Live-TV, Filme, Sport und 4K-Streaming auf jedem Gerät – alles in einem Paket.",
+    },
+    language: "Sprache",
+    darkMode: "Dunkelmodus",
+    about: {
+      label: "Über uns",
+      title: "Ein Unterhaltungserlebnis wie kein anderes",
+      imageAlt: "Streaming-Dienst IPTV Polen auf Smart TV, Smartphone und Tablet",
+    },
+    plans: {
+      label: "Pakete",
+      title: "Wähle das passende Paket",
+      sub: "Genieße das beste Streaming-Erlebnis mit flexiblen Paketen, die zu dir passen.",
+      bestSeller: "⭐ Bestseller",
+      sold: "verkauft",
+      save: "Spare",
+      showDetails: "Details anzeigen",
+      hideDetails: "Details ausblenden",
+      prev: "Vorherige Pakete",
+      next: "Nächste Pakete",
+      empty: "Pakete sind bald verfügbar.",
+      oneTime: "Einmalzahlung",
+    },
+    faq: {
+      label: "FAQ",
+      title: "Alles, was du wissen musst",
+      empty: "Noch keine Fragen.",
+    },
+    blog: {
+      label: "Blog",
+      title: "News & Ratgeber",
+      readMore: "Weiterlesen →",
+      empty: "Noch keine Artikel veröffentlicht.",
+      back: "← Zurück zum Blog",
+      prev: "← Neuer",
+      next: "Älter →",
+      by: "von",
+    },
+    order: {
+      title: "Dieses Paket bestellen",
+      sub: "Hinterlasse deine Daten, und wir melden uns, um dein Abo zu aktivieren.",
+      fullname: "Vollständiger Name",
+      phone: "Telefon",
+      phoneCode: "Ländervorwahl",
+      email: "E-Mail",
+      submit: "Bestellung aufgeben",
+      sending: "Wird gesendet…",
+      success: "Danke! Deine Bestellung ist eingegangen. Wir melden uns in Kürze.",
+      whatsapp: "Schreib uns auf WhatsApp",
+      back: "← Alle Pakete",
+    },
+    contact: {
+      label: "Kontakt",
+      title: "Kontakt aufnehmen",
+      sub: "Fragen zu einem Paket oder zur Einrichtung? Schreib uns – wir antworten schnell.",
+      fullname: "Vollständiger Name",
+      phone: "Telefon",
+      phoneCode: "Ländervorwahl",
+      email: "E-Mail",
+      subject: "Betreff",
+      message: "Nachricht",
+      submit: "Nachricht senden",
+      sending: "Wird gesendet…",
+      success: "Danke! Deine Nachricht wurde gesendet.",
+      whatsapp: "WhatsApp",
+      emailLabel: "E-Mail",
+      facebook: "Facebook",
+      address: "Adresse",
+    },
+    trial: {
+      label: "Gratis-Test",
+      title: "24 Stunden kostenlos testen",
+      sub: "Noch unsicher? Teste alle Sender, Filme und Serien einen ganzen Tag lang auf deinen eigenen Geräten — ohne Zahlung, ohne Verpflichtung.",
+      perks: ["Alle Sender & VOD", "Full-HD- & 4K-Qualität", "Keine Zahlung nötig"],
+      cta: "Gratis-Test anfordern",
+      subject: "Kostenloser 24h-Test",
+      note: "Gib deine E-Mail und Telefonnummer an. Die Nummer muss WhatsApp haben: Dorthin schicken wir deinen Testzugang.",
+      phone: "WhatsApp-Nummer",
+    },
+    form: {
+      required: "Bitte fülle alle Pflichtfelder aus.",
+      invalidEmail: "Bitte gib eine gültige E-Mail-Adresse ein.",
+      invalidPhone: "Bitte gib eine gültige Telefonnummer ein.",
+      failed: "Etwas ist schiefgelaufen. Bitte versuche es erneut oder kontaktiere uns über WhatsApp.",
+    },
+    footer: {
+      quickLinks: "Schnellzugriff",
+      contact: "Kontakt",
+      rights: "Alle Rechte vorbehalten",
+      tagline: "Unbegrenzte Unterhaltung 🎬",
+      sitemap: "Sitemap",
+      policy: "Rückerstattung",
+      desc: "Premium-IPTV mit vielfältigen Inhalten und mühelosem Streaming auf jedem Bildschirm.",
+    },
+    policy: {
+      label: "Richtlinien",
+      title: "Liefer- und Rückerstattungsrichtlinie",
+      sub: "Wie du dein Abo erhältst, wie der Gratistest funktioniert und wie Rückerstattungen ablaufen.",
+      sections: [
+        [
+          "📩 Lieferung",
+          "IPTV Pro ist ein digitaler Dienst: Es wird nichts verschickt. Nach Bestätigung deiner Zahlung senden wir dir deinen Aktivierungscode und die Einrichtungsanleitung per E-Mail oder WhatsApp. Die Lieferung ist kostenlos und dauert meist nur wenige Minuten, höchstens 24 Stunden.",
+        ],
+        [
+          "🎁 1 Tag gratis testen",
+          "Vor dem Kauf kannst du einen kostenlosen 24-Stunden-Test anfordern, um Sender, Bildqualität und Stabilität auf deinen eigenen Geräten zu prüfen. Kontaktiere uns, um deinen Test zu erhalten.",
+        ],
+        [
+          "💸 Rückerstattung",
+          "Innerhalb von 6 Tagen nach dem Kauf kannst du eine vollständige Rückerstattung verlangen. Kontaktiere uns dazu per E-Mail oder WhatsApp mit deinen Bestelldaten. Die Rückerstattung ist kostenlos und erfolgt über deine ursprüngliche Zahlungsmethode.",
+        ],
+        [
+          "📞 Fragen",
+          "Wenn etwas unklar ist, kontaktiere uns – wir helfen dir gern.",
+        ],
+      ],
+    },
+    sitemap: {
+      label: "Sitemap",
+      title: "Sitemap",
+      sub: "Alle Seiten unserer Website an einem Ort: Pakete, Ratgeber und Hilfe.",
+      pages: "Seiten",
+      plans: "Pakete",
+      blog: "Blogartikel",
+      otherLanguage: "Noch nicht in deiner Sprache verfügbar",
+      updated: "Aktualisiert",
+    },
+    notFound: {
+      title: "Seite nicht gefunden",
+      text: "Die gesuchte Seite existiert nicht oder wurde verschoben.",
+      back: "Zur Startseite",
+      redirect: "Weiterleitung zur Startseite in {s} s…",
     },
   },
 } as const;

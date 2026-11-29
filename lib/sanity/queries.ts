@@ -1,5 +1,8 @@
+import { LOCALES } from "../i18n";
+
 // GROQ queries, based on schema_query/sanity-queries.txt.
 // Change from the source file: slugs are projected to plain strings ("slug": slug.current).
+// Plan slugs are a `localeSlug` ({ en, pl, tr, de }), projected to { en: "...", pl: "...", … }.
 
 const SEO = `seo {
   metaTitle, metaDescription, keywords, canonicalUrl, noIndex,
@@ -38,16 +41,25 @@ export const INFO_SECTIONS_QUERY = `*[_type == "infoSection"] | order(_createdAt
   _id, name, title, text, image, imagePosition
 }`;
 
+// `slug.current` is the single slug that plans had before slugs were translated;
+// it keeps those documents online until an editor fills in the per-language slugs.
+const PLAN_SLUG = `"slug": { ${LOCALES.map((l) =>
+  l === "en" ? `"en": coalesce(slug.en.current, slug.current)` : `"${l}": slug.${l}.current`,
+).join(", ")} }`;
+const SLUG_VALUES = `[${[...LOCALES.map((l) => `slug.${l}.current`), "slug.current"].join(", ")}]`;
+const HAS_PLAN_SLUG = `count(${SLUG_VALUES}[defined(@)]) > 0`;
+
 const PLAN_FIELDS = `
   _id, title, Shortdescription, description, currency, price, oldPrice,
-  image, salesCount, "slug": slug.current, ${SEO}
+  image, salesCount, ${PLAN_SLUG}, ${SEO}
 `;
 
-export const PLANS_QUERY = `*[_type == "plan" && defined(slug.current)] | order(price asc) {
+export const PLANS_QUERY = `*[_type == "plan" && ${HAS_PLAN_SLUG}] | order(price asc) {
   ${PLAN_FIELDS}
 }`;
 
-export const PLAN_BY_SLUG_QUERY = `*[_type == "plan" && slug.current == $slug][0] {
+// Matches the slug of any language; the plan page redirects to the one for the current language.
+export const PLAN_BY_SLUG_QUERY = `*[_type == "plan" && $slug in ${SLUG_VALUES}][0] {
   ${PLAN_FIELDS}
 }`;
 
@@ -76,18 +88,19 @@ export const POST_BY_SLUG_QUERY = `${PUBLISHED_POSTS}[slug.current == $slug][0] 
 // Translations are per field, so a document "exists" in a language when its
 // title and main text are filled in that language (see lib/routes.ts).
 const HAS = (field: string, l: string) => `(length(title.${l}) > 0 && length(${field}.${l}) > 0) == true`;
+const HAS_ALL = (field: string) => LOCALES.map((l) => `"${l}": ${HAS(field, l)}`).join(", ");
 const INDEXING = `"noIndex": seo.noIndex == true, "canonicalUrl": seo.canonicalUrl`;
 
 export const ROUTE_INDEX_QUERY = `{
   "singletons": *[_type in ["homePage", "aboutPage", "faqPage", "blogPage", "contactInfo"]] {
     _type, _updatedAt, ${INDEXING}
   },
-  "plans": *[_type == "plan" && defined(slug.current)] | order(price asc) {
-    "slug": slug.current, _updatedAt, title, price, currency,
-    "en": ${HAS("description", "en")}, "pl": ${HAS("description", "pl")}, ${INDEXING}
+  "plans": *[_type == "plan" && ${HAS_PLAN_SLUG}] | order(price asc) {
+    ${PLAN_SLUG}, _updatedAt, title, price, currency,
+    ${HAS_ALL("description")}, ${INDEXING}
   },
   "posts": ${PUBLISHED_POSTS} | order(publishedAt desc) {
     "slug": slug.current, _updatedAt, publishedAt, title,
-    "en": ${HAS("body", "en")}, "pl": ${HAS("body", "pl")}, ${INDEXING}
+    ${HAS_ALL("body")}, ${INDEXING}
   }
 }`;

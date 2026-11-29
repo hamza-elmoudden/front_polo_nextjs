@@ -1,5 +1,5 @@
 // JSON-LD builders following the shapes in schema_query/schema.js.txt.
-import { localePath, t, type Locale } from "./i18n";
+import { HREFLANG, LOCALES, LOCALE_COUNTRY, localePath, slugPaths, t, type Locale } from "./i18n";
 import { siteUrl } from "./sanity/env";
 import { hasImage, urlFor } from "./sanity/image";
 import type { ContactInfo, FaqPage, Plan } from "./sanity/types";
@@ -25,7 +25,15 @@ export function organizationNode(contact: ContactInfo, locale: Locale, descripti
       email: contact?.email || undefined,
     },
     sameAs: sameAs.length ? sameAs : undefined,
+    areaServed: LOCALES.map((l) => countryNode(l)),
+    knowsLanguage: LOCALES.map((l) => HREFLANG[l]),
   };
+}
+
+/** The country a language version targets, as a schema.org Country. */
+function countryNode(locale: Locale) {
+  const { code, name } = LOCALE_COUNTRY[locale];
+  return { "@type": "Country", name, identifier: code };
 }
 
 export function websiteNode(locale: Locale) {
@@ -34,13 +42,13 @@ export function websiteNode(locale: Locale) {
     "@id": WEBSITE_ID,
     url: siteUrl,
     name: SITE_NAME,
-    inLanguage: locale,
+    inLanguage: HREFLANG[locale],
     publisher: { "@id": ORG_ID },
   };
 }
 
 export function productNode(plan: Plan, locale: Locale) {
-  const url = `${siteUrl}${localePath(locale, `/plans/${plan.slug}`)}`;
+  const url = `${siteUrl}${localePath(locale, slugPaths("/plans", plan.slug)[locale])}`;
   return {
     "@type": "Product",
     "@id": `${url}#product`,
@@ -49,7 +57,7 @@ export function productNode(plan: Plan, locale: Locale) {
     image: hasImage(plan.image) ? [urlFor(plan.image).width(1200).url()] : undefined,
     brand: { "@type": "Brand", name: SITE_NAME },
     category: "IPTV Subscription",
-    sku: plan.slug,
+    sku: plan.slug?.en || t(plan.slug, locale),
     aggregateRating: ratingNode(plan),
     offers: {
       "@type": "Offer",
@@ -59,6 +67,7 @@ export function productNode(plan: Plan, locale: Locale) {
       availability: "https://schema.org/InStock",
       itemCondition: "https://schema.org/NewCondition",
       seller: { "@id": ORG_ID },
+      eligibleRegion: LOCALES.map((l) => countryNode(l)),
       shippingDetails: shippingDetailsNode(plan),
       hasMerchantReturnPolicy: returnPolicyNode(locale),
     },
@@ -121,7 +130,7 @@ export function faqNode(faq: FaqPage, path: string, name: string, locale: Locale
     "@id": `${url}#webpage`,
     url,
     name,
-    inLanguage: locale,
+    inLanguage: HREFLANG[locale],
     isPartOf: { "@id": WEBSITE_ID },
     about: { "@id": ORG_ID },
     mainEntity: (faq?.questions ?? []).map((item) => ({
