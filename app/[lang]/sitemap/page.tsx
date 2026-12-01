@@ -12,7 +12,9 @@ import { chip, panel, section } from "@/lib/ui";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { locale, ui } = await getI18n();
-  return buildMetadata(undefined, { title: ui.sitemap.title, description: ui.sitemap.sub, path: "/sitemap" }, locale);
+  const meta = buildMetadata(undefined, { title: ui.sitemap.title, description: ui.sitemap.sub, path: "/sitemap" }, locale);
+  // For visitors only: kept out of the index (and out of sitemap.xml), but its links are followed.
+  return { ...meta, robots: { index: false, follow: true } };
 }
 
 const SECTIONS: { key: Section; icon: string }[] = [
