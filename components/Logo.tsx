@@ -1,7 +1,8 @@
 import Link from "next/link";
+import { SITE_NAME } from "@/lib/site";
 
 const styles = {
-  // `pro` colours: primary on the white navbar; light lilac on the dark footer (large text, ≥ 3:1).
+  // `pro` colours (the highlighted "IPTV" part): primary on the white navbar; light lilac on the dark footer (large text, ≥ 3:1).
   nav: { link: "", icon: "size-10 rounded-[10px] text-[1.1rem]", text: "text-[1.3rem] text-accent", pro: "text-primary-strong" },
   footer: { link: "mb-4", icon: "size-9 rounded-[9px] text-base", text: "text-[1.15rem] text-white", pro: "text-warm-1" },
 };
@@ -9,7 +10,7 @@ const styles = {
 export function Logo({ variant = "nav", href }: { variant?: "nav" | "footer"; href: string }) {
   const s = styles[variant];
   return (
-    <Link href={href} className={`group flex shrink-0 items-center gap-[0.6rem] ${s.link}`} aria-label="IPTV Pro">
+    <Link href={href} className={`group flex shrink-0 items-center gap-[0.6rem] ${s.link}`} aria-label={SITE_NAME}>
       <span
         className={`flex items-center justify-center bg-gradient-cool text-white shadow-glow-warm ring-1 ring-line transition-transform duration-300 group-hover:scale-105 ${s.icon}`}
         aria-hidden
@@ -22,7 +23,7 @@ export function Logo({ variant = "nav", href }: { variant?: "nav" | "footer"; hr
         </svg>
       </span>
       <span className={`font-extrabold tracking-[-0.5px] ${s.text}`}>
-        IPTV<span className={s.pro}>Pro</span>
+        TVPolska<span className={s.pro}>IPTV</span>
       </span>
     </Link>
   );
