@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { HREFLANG, LOCALE_PREFIX, LOCALES, OG_LOCALE, localePath, preferredLocale, t, type Locale } from "./i18n";
+import { HREFLANG, LOCALE_PREFIX, LOCALES, OG_LOCALE, localePath, preferredLocale, t, xDefaultLocale, type Locale } from "./i18n";
 import { siteUrl } from "./sanity/env";
 import { hasImage, urlFor } from "./sanity/image";
 import type { Seo } from "./sanity/types";
@@ -52,13 +52,13 @@ export function buildMetadata(seo: Seo | undefined, fallback: Fallback, locale: 
   const canonicalLocale = available.includes(locale) ? locale : preferredLocale(available);
   const canonical = resolveCanonical(seo?.canonicalUrl, canonicalLocale) || url(canonicalLocale);
   const languages: Record<string, string> = Object.fromEntries(available.map((l) => [HREFLANG[l], url(l)]));
-  languages["x-default"] = url(preferredLocale(available));
+  languages["x-default"] = url(xDefaultLocale(available));
   const ogImage = hasImage(seo?.ogImage)
     ? urlFor(seo.ogImage).width(1200).height(630).fit("crop").url()
     : undefined;
 
   return {
-    // An editor-written metaTitle is used verbatim; fallbacks get the "| IPTV Pro" template.
+    // An editor-written metaTitle is used verbatim; fallbacks get the "| SITE_NAME" template.
     title: tr(seo?.metaTitle) ? { absolute: title } : title,
     description,
     keywords: keywordsFor(seo?.keywords, locale),

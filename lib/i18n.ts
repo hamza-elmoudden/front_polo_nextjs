@@ -59,11 +59,19 @@ export function slugPaths(prefix: string, slug: LocaleValue): Record<Locale, str
 }
 
 /**
- * Language that `x-default` and cross-language canonicals point to:
+ * Language that cross-language canonicals point to:
  * DEFAULT_LOCALE when the page exists in it, otherwise the first available one.
  */
 export function preferredLocale(available: readonly Locale[]): Locale {
   return available.includes(DEFAULT_LOCALE) ? DEFAULT_LOCALE : (available[0] ?? DEFAULT_LOCALE);
+}
+
+/** Language for visitors whose language has no version of the page. */
+export const X_DEFAULT_LOCALE: Locale = "en";
+
+/** Language the hreflang `x-default` alternate points to: English when the page has it. */
+export function xDefaultLocale(available: readonly Locale[]): Locale {
+  return available.includes(X_DEFAULT_LOCALE) ? X_DEFAULT_LOCALE : preferredLocale(available);
 }
 
 /** Swaps the locale segment of a pathname (used by the language switcher). */
@@ -216,7 +224,7 @@ const dictionary = {
       sections: [
         [
           "📩 Delivery",
-          "IPTV Pro is a digital service: nothing is shipped. After your payment is confirmed, we send your activation code and setup instructions by email or WhatsApp. Delivery is free and usually takes a few minutes, at most 24 hours.",
+          "TVPolskaIPTV is a digital service: nothing is shipped. After your payment is confirmed, we send your activation code and setup instructions by email or WhatsApp. Delivery is free and usually takes a few minutes, at most 24 hours.",
         ],
         [
           "🎁 1-day free trial",
@@ -392,7 +400,7 @@ const dictionary = {
       sections: [
         [
           "📩 Dostawa",
-          "IPTV Pro to usługa cyfrowa — niczego nie wysyłamy pocztą. Po potwierdzeniu płatności wysyłamy kod aktywacyjny i instrukcję konfiguracji e-mailem lub przez WhatsApp. Dostawa jest bezpłatna i zwykle trwa kilka minut, maksymalnie 24 godziny.",
+          "TVPolskaIPTV to usługa cyfrowa — niczego nie wysyłamy pocztą. Po potwierdzeniu płatności wysyłamy kod aktywacyjny i instrukcję konfiguracji e-mailem lub przez WhatsApp. Dostawa jest bezpłatna i zwykle trwa kilka minut, maksymalnie 24 godziny.",
         ],
         [
           "🎁 Darmowy test na 1 dzień",
@@ -568,7 +576,7 @@ const dictionary = {
       sections: [
         [
           "📩 Teslimat",
-          "IPTV Pro dijital bir hizmettir: hiçbir şey kargoyla gönderilmez. Ödemeniz onaylandıktan sonra aktivasyon kodunuzu ve kurulum talimatlarını e-posta veya WhatsApp ile göndeririz. Teslimat ücretsizdir ve genellikle birkaç dakika, en fazla 24 saat sürer.",
+          "TVPolskaIPTV dijital bir hizmettir: hiçbir şey kargoyla gönderilmez. Ödemeniz onaylandıktan sonra aktivasyon kodunuzu ve kurulum talimatlarını e-posta veya WhatsApp ile göndeririz. Teslimat ücretsizdir ve genellikle birkaç dakika, en fazla 24 saat sürer.",
         ],
         [
           "🎁 1 günlük ücretsiz deneme",
@@ -744,7 +752,7 @@ const dictionary = {
       sections: [
         [
           "📩 Lieferung",
-          "IPTV Pro ist ein digitaler Dienst: Es wird nichts verschickt. Nach Bestätigung deiner Zahlung senden wir dir deinen Aktivierungscode und die Einrichtungsanleitung per E-Mail oder WhatsApp. Die Lieferung ist kostenlos und dauert meist nur wenige Minuten, höchstens 24 Stunden.",
+          "TVPolskaIPTV ist ein digitaler Dienst: Es wird nichts verschickt. Nach Bestätigung deiner Zahlung senden wir dir deinen Aktivierungscode und die Einrichtungsanleitung per E-Mail oder WhatsApp. Die Lieferung ist kostenlos und dauert meist nur wenige Minuten, höchstens 24 Stunden.",
         ],
         [
           "🎁 1 Tag gratis testen",

@@ -7,6 +7,8 @@ import { SITE_NAME, currencyCode, whatsappLink } from "./site";
 
 export const ORG_ID = `${siteUrl}/#organization`;
 export const WEBSITE_ID = `${siteUrl}/#website`;
+/** Square brand mark (public/logo.png), used as the Organization logo in search results. */
+export const LOGO_URL = `${siteUrl}/logo.png`;
 
 export function organizationNode(contact: ContactInfo, locale: Locale, description?: string) {
   const sameAs = [contact?.facebook, whatsappLink(contact)].filter(Boolean);
@@ -15,6 +17,8 @@ export function organizationNode(contact: ContactInfo, locale: Locale, descripti
     "@id": ORG_ID,
     name: SITE_NAME,
     url: siteUrl,
+    logo: { "@type": "ImageObject", "@id": `${siteUrl}/#logo`, url: LOGO_URL, width: 512, height: 512, caption: SITE_NAME },
+    image: { "@id": `${siteUrl}/#logo` },
     description: description || undefined,
     email: contact?.email || undefined,
     contactPoint: {

@@ -1,7 +1,7 @@
 import "server-only";
 
 import { getRouteIndexData } from "./data";
-import { HREFLANG, LOCALES, localePath, preferredLocale, slugPaths, type Locale } from "./i18n";
+import { HREFLANG, LOCALES, localePath, slugPaths, xDefaultLocale, type Locale } from "./i18n";
 import { siteUrl } from "./sanity/env";
 import { resolveCanonical } from "./seo";
 import type { LocaleValue } from "./sanity/types";
@@ -39,6 +39,12 @@ export type RouteEntry = {
 export function absoluteUrl(locale: Locale, path: string) {
   return `${siteUrl}${localePath(locale, path)}`;
 }
+
+/**
+ * Last change to the hard-coded page texts in lib/i18n.ts (`policy`, `contact`): the sitemap
+ * <lastmod> of pages with no Sanity document to date them. Update it whenever that text changes.
+ */
+const STATIC_TEXT_UPDATED = "2026-11-29T21:06:58Z";
 
 /** Latest of several ISO dates (ignores missing ones). */
 function latest(...dates: (string | undefined | null)[]) {
@@ -105,8 +111,8 @@ export async function getRouteIndex(): Promise<RouteEntry[]> {
     page("about", "/about", about, about?._updatedAt, "monthly", 0.6),
     page("faq", "/faq", faq, faq?._updatedAt, "monthly", 0.6),
     page("blog", "/blog", blog, latest(blog?._updatedAt, latestPost), "daily", 0.7),
-    page("contact", "/contact", undefined, contact?._updatedAt, "yearly", 0.5),
-    page("policy", "/policy", undefined, undefined, "yearly", 0.3),
+    page("contact", "/contact", undefined, latest(contact?._updatedAt, STATIC_TEXT_UPDATED), "yearly", 0.5),
+    page("policy", "/policy", undefined, STATIC_TEXT_UPDATED, "yearly", 0.3),
   ];
 
   const planEntries: RouteEntry[] = plans.map((p) => {
@@ -128,7 +134,9 @@ export async function getRouteIndex(): Promise<RouteEntry[]> {
 
   const postEntries: RouteEntry[] = posts.map((p) => {
     const paths = samePath(`/blog/${p.slug}`);
-    const locales = availability(p);
+    // Posts are listed in every language, even before their translation is written
+    // (a missing translation falls back like tr()).
+    const locales = all;
     return {
       section: "blog",
       paths,
@@ -179,10 +187,12 @@ export type SitemapUrl = {
 };
 
 export async function getSitemapUrls(): Promise<SitemapUrl[]> {
-  return (await getRouteIndex()).flatMap((entry) => {
+  // The HTML sitemap is for visitors; search engines get the XML one.
+  const entries = (await getRouteIndex()).filter((e) => e.pageKey !== "sitemap");
+  return entries.flatMap((entry) => {
     const alternates: SitemapUrl["alternates"] = entry.indexed.map((l) => ({ hreflang: HREFLANG[l], href: absoluteUrl(l, entry.paths[l]) }));
     if (alternates.length) {
-      const fallback = preferredLocale(entry.indexed);
+      const fallback = xDefaultLocale(entry.indexed);
       alternates.push({ hreflang: "x-default", href: absoluteUrl(fallback, entry.paths[fallback]) });
     }
     return entry.indexed.map((locale) => ({

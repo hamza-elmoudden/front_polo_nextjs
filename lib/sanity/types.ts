@@ -98,6 +98,7 @@ export type Category = { _id: string; title?: LocaleValue; color?: string };
 
 export type Post = {
   _id: string;
+  _updatedAt?: string;
   title?: LocaleValue;
   slug?: string;
   coverImage?: SanityImage;
@@ -119,5 +120,5 @@ type Availability = Record<Lang, boolean>;
 export type RouteIndexData = {
   singletons: (Indexing & { _type: "homePage" | "aboutPage" | "faqPage" | "blogPage" | "contactInfo" })[];
   plans: (Indexing & Availability & { slug: LocaleValue; title?: LocaleValue; price?: number; currency?: string })[];
-  posts: (Indexing & Availability & { slug: string; title?: LocaleValue; publishedAt?: string })[];
+  posts: (Indexing & { slug: string; title?: LocaleValue; publishedAt?: string })[];
 };

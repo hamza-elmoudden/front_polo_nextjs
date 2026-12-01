@@ -65,7 +65,7 @@ export const PLAN_BY_SLUG_QUERY = `*[_type == "plan" && $slug in ${SLUG_VALUES}]
 
 
 const POST_CARD_FIELDS = `
-  _id, title, "slug": slug.current, coverImage,
+  _id, _updatedAt, title, "slug": slug.current, coverImage,
   categories[]-> { _id, title, color },
   tags, author-> { name, avatar }, status, publishedAt, featured, excerpt
 `;
@@ -100,7 +100,6 @@ export const ROUTE_INDEX_QUERY = `{
     ${HAS_ALL("description")}, ${INDEXING}
   },
   "posts": ${PUBLISHED_POSTS} | order(publishedAt desc) {
-    "slug": slug.current, _updatedAt, publishedAt, title,
-    ${HAS_ALL("body")}, ${INDEXING}
+    "slug": slug.current, _updatedAt, publishedAt, title, ${INDEXING}
   }
 }`;
