@@ -79,7 +79,9 @@ async function PostDetails({ params }: Pick<PageProps<"/[lang]/blog/[slug]">, "p
           description: tr(post.excerpt) || undefined,
           image: cover ? [cover] : undefined,
           datePublished: post.publishedAt,
-          author: post.author?.name ? { "@type": "Person", name: post.author.name } : undefined,
+          dateModified: post._updatedAt || post.publishedAt,
+          // Google wants an author on every article; unsigned posts are credited to the brand.
+          author: post.author?.name ? { "@type": "Person", name: post.author.name } : { "@id": ORG_ID },
           publisher: { "@id": ORG_ID },
           mainEntityOfPage: url,
           keywords: post.tags?.length ? post.tags.join(", ") : undefined,
