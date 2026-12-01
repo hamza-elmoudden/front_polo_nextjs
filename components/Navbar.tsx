@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
-import { HREFLANG, LOCALES, switchLocalePath, type Locale } from "@/lib/i18n";
+import { useEffect, useId, useRef, useState } from "react";
+import { HREFLANG, LOCALE_NATIVE_NAME, LOCALES, switchLocalePath, type Locale } from "@/lib/i18n";
 import type { NavItem } from "@/lib/site";
+import { Flag } from "./Flag";
 import { Logo } from "./Logo";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -26,33 +27,78 @@ function LanguageSwitch({
   locale,
   pathname,
   label,
-  mobile = false,
 }: {
   locale: Locale;
   pathname: string;
   label: string;
-  mobile?: boolean;
 }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const listId = useId();
+
+  // Close on outside click and Escape.
+  useEffect(() => {
+    if (!open) return;
+    const onPointer = (e: PointerEvent) => {
+      if (!ref.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointer);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onPointer);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
   return (
-    <div
-      className="inline-flex rounded-full border border-line bg-surface/70 p-[3px]"
-      role="group"
-      aria-label={label}
-    >
-      {LOCALES.map((l) => (
-        <Link
-          key={l}
-          href={switchLocalePath(pathname, l)}
-          className={`rounded-full font-bold tracking-[0.04em] text-subtle transition-colors duration-300 hover:text-accent aria-[current=true]:bg-primary-strong aria-[current=true]:text-on-primary ${
-            mobile ? "px-[0.9rem] py-[0.35rem] text-[0.85rem]" : "px-[0.7rem] py-[0.3rem] text-[0.78rem]"
-          }`}
-          hrefLang={HREFLANG[l]}
-          lang={HREFLANG[l]}
-          aria-current={l === locale ? "true" : undefined}
+    <div ref={ref} className="relative">
+      <button
+        type="button"
+        className="flex cursor-pointer items-center gap-2 rounded-full border border-line bg-surface/70 py-[0.35rem] pr-[0.6rem] pl-[0.5rem] text-[0.8rem] font-bold tracking-[0.04em] text-fg transition-colors duration-300 hover:border-primary/50 hover:text-accent focus-visible:ring-4 focus-visible:ring-ring aria-expanded:border-primary/60"
+        aria-label={`${label}: ${LOCALE_NATIVE_NAME[locale]}`}
+        aria-haspopup="true"
+        aria-expanded={open}
+        aria-controls={listId}
+        onClick={() => setOpen((v) => !v)}
+      >
+        <Flag locale={locale} className="h-[14px] w-5" />
+        {locale.toUpperCase()}
+        <svg
+          viewBox="0 0 12 12"
+          className={`h-2.5 w-2.5 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+          aria-hidden="true"
         >
-          {l.toUpperCase()}
-        </Link>
-      ))}
+          <path d="M2 4.5 6 8.5 10 4.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </button>
+
+      <ul
+        id={listId}
+        aria-label={label}
+        className={`absolute top-[calc(100%+0.5rem)] right-0 z-101 min-w-44 flex-col gap-0.5 rounded-2xl border border-line bg-bg/98 p-1.5 shadow-soft backdrop-blur-xl ${
+          open ? "flex" : "hidden"
+        }`}
+      >
+        {LOCALES.map((l) => (
+          <li key={l}>
+            <Link
+              href={switchLocalePath(pathname, l)}
+              className="flex items-center gap-3 rounded-xl px-3 py-2 text-[0.9rem] font-medium text-fg transition-colors duration-200 hover:bg-surface hover:text-accent aria-[current=true]:bg-primary-strong aria-[current=true]:text-on-primary"
+              hrefLang={HREFLANG[l]}
+              lang={HREFLANG[l]}
+              aria-current={l === locale ? "true" : undefined}
+              onClick={() => setOpen(false)}
+            >
+              <Flag locale={l} className="h-[15px] w-[22px]" />
+              <span className="flex-1">{LOCALE_NATIVE_NAME[l]}</span>
+              <span className="text-[0.72rem] font-bold tracking-[0.06em] opacity-60">{l.toUpperCase()}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
@@ -116,7 +162,7 @@ export function Navbar({ items, locale, homeHref, ctaHref, ctaLabel, menuLabel, 
 
         <div className="hidden items-center gap-3 max-md:flex">
         <ThemeToggle label={themeLabel} />
-        <LanguageSwitch locale={locale} pathname={pathname} label={languageLabel} mobile />
+        <LanguageSwitch locale={locale} pathname={pathname} label={languageLabel} />
         <button
           type="button"
           className="group flex cursor-pointer flex-col gap-[5px] border-0 bg-transparent p-1"
