@@ -23,6 +23,14 @@ export const LOCALE_COUNTRY: Record<Locale, { code: string; name: string }> = {
   de: { code: "DE", name: "Germany" },
 };
 
+/** Each language's name in that language, shown in the language switcher. */
+export const LOCALE_NATIVE_NAME: Record<Locale, string> = {
+  en: "English",
+  pl: "Polski",
+  tr: "Türkçe",
+  de: "Deutsch",
+};
+
 /** BCP 47 language-region tag ("de-DE"), used for hreflang, `<html lang>`, Intl and JSON-LD `inLanguage`. */
 export const HREFLANG = Object.fromEntries(
   LOCALES.map((l) => [l, `${l}-${LOCALE_COUNTRY[l].code}`]),
