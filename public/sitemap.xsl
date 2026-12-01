@@ -40,6 +40,7 @@
           td a:hover { color:var(--primary); }
           .alts { margin-top:4px; font-size:12px; color:var(--muted); }
           .alts a { color:var(--muted); margin-right:10px; }
+          .alts a.self { font-weight:700; color:var(--accent); }
           .lang { display:inline-block; min-width:34px; text-align:center; border-radius:999px; padding:2px 8px; font-size:11px; font-weight:800; text-transform:uppercase; border:1px solid currentColor; }
           .lang-en { color:#00735a; }
           .lang-pl { color:var(--primary); }
@@ -88,10 +89,13 @@
             <tr>
               <td class="url">
                 <a href="{$loc}"><xsl:value-of select="$loc"/></a>
-                <xsl:if test="xhtml:link[@href != $loc]">
+                <xsl:if test="xhtml:link">
                   <div class="alts">
-                    <xsl:for-each select="xhtml:link[@href != $loc]">
-                      <a href="{@href}">↳ <xsl:value-of select="@hreflang"/></a>
+                    <xsl:for-each select="xhtml:link">
+                      <a href="{@href}">
+                        <xsl:if test="@href = $loc"><xsl:attribute name="class">self</xsl:attribute></xsl:if>
+                        ↳ <xsl:value-of select="@hreflang"/>
+                      </a>
                     </xsl:for-each>
                   </div>
                 </xsl:if>
