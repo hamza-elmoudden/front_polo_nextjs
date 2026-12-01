@@ -1,7 +1,7 @@
 import { getDict, localePath, t, type Locale } from "./i18n";
 import type { ContactInfo, LocaleValue, Navbar } from "./sanity/types";
 
-export const SITE_NAME = "IPTV Pro";
+export const SITE_NAME = "TVPolskaIPTV";
 
 export type NavItem = { label: string; href: string };
 
