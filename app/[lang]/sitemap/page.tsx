@@ -3,7 +3,7 @@ import Link from "next/link";
 import { PageHero } from "@/components/PageHero";
 import { formatDate } from "@/components/PostCard";
 import { WaveDivider } from "@/components/WaveDivider";
-import { localePath, preferredLocale, type Locale } from "@/lib/i18n";
+import { HREFLANG, localePath, preferredLocale, type Locale } from "@/lib/i18n";
 import { getI18n } from "@/lib/locale";
 import { getRouteIndex, type RouteEntry, type Section } from "@/lib/routes";
 import { buildMetadata } from "@/lib/seo";
@@ -12,9 +12,8 @@ import { chip, panel, section } from "@/lib/ui";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { locale, ui } = await getI18n();
-  const meta = buildMetadata(undefined, { title: ui.sitemap.title, description: ui.sitemap.sub, path: "/sitemap" }, locale);
   // For visitors only: kept out of the index (and out of sitemap.xml), but its links are followed.
-  return { ...meta, robots: { index: false, follow: true } };
+  return buildMetadata(undefined, { title: ui.sitemap.title, description: ui.sitemap.sub, path: "/sitemap", noIndex: true }, locale);
 }
 
 const SECTIONS: { key: Section; icon: string }[] = [
@@ -70,7 +69,7 @@ export default async function SitemapPage() {
                       <li key={entry.paths.en}>
                         <Link
                           href={localePath(target, entry.paths[target])}
-                          hrefLang={target}
+                          hrefLang={HREFLANG[target]}
                           className="group flex items-baseline gap-3 rounded-xl px-3 py-[0.55rem] text-[0.92rem] text-fg transition-colors duration-300 hover:bg-surface hover:text-primary-strong"
                         >
                           <span className="text-primary transition-transform duration-300 group-hover:translate-x-0.5" aria-hidden>

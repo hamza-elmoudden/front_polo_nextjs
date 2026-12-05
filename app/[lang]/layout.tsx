@@ -9,6 +9,7 @@ import { getContactInfo, getFooter, getNavbar } from "@/lib/data";
 import { HREFLANG, LOCALES, t } from "@/lib/i18n";
 import { graph, organizationNode, websiteNode } from "@/lib/jsonld";
 import { getI18n } from "@/lib/locale";
+import { getRouteIndex } from "@/lib/routes";
 import { siteUrl } from "@/lib/sanity/env";
 import { SITE_NAME, buildNav } from "@/lib/site";
 import { themeScript } from "@/lib/theme";
@@ -47,11 +48,12 @@ async function currentYear() {
 
 export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
   const { locale, ui, tr, href } = await getI18n();
-  const [navbar, footer, contact, year] = await Promise.all([
+  const [navbar, footer, contact, year, routes] = await Promise.all([
     getNavbar(),
     getFooter(),
     getContactInfo(),
     currentYear(),
+    getRouteIndex(),
   ]);
   const nav = buildNav(navbar, locale);
 
@@ -72,6 +74,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
           menuLabel={ui.menu}
           languageLabel={ui.language}
           themeLabel={ui.darkMode}
+          localizedPaths={routes.filter((r) => r.section === "plans").map((r) => r.paths)}
         />
         <main className="flex-1">{children}</main>
         <ScrollToTop label={ui.backToTop} />

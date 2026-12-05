@@ -30,6 +30,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/plans/[slu
     description: tr(plan.Shortdescription),
     path: slugPaths("/plans", plan.slug),
     locales: route?.locales,
+    requestPath: `/plans/${slug}`,
   }, locale);
 }
 
@@ -62,8 +63,8 @@ async function PlanDetails({ params }: Pick<PageProps<"/[lang]/plans/[slug]">, "
   const [{ locale, ui, href }, plan, contact] = await Promise.all([getI18n(), getPlan(slug), getContactInfo()]);
   if (!plan) notFound();
 
-  // The URL may carry another language's slug (e.g. after the language switcher
-  // swapped only the language prefix): send it to this language's slug.
+  // The URL may carry another language's slug (an old link, or a hand-swapped
+  // language prefix): send it to this language's slug.
   const path = slugPaths("/plans", plan.slug)[locale];
   if (path !== `/plans/${slug}`) permanentRedirect(localePath(locale, path));
 
