@@ -82,10 +82,14 @@ export function xDefaultLocale(available: readonly Locale[]): Locale {
   return available.includes(X_DEFAULT_LOCALE) ? X_DEFAULT_LOCALE : preferredLocale(available);
 }
 
-/** Swaps the locale segment of a pathname (used by the language switcher). */
-export function switchLocalePath(pathname: string, to: Locale) {
+/**
+ * The same page in another language (used by the language switcher): swaps the locale
+ * segment, and the slug too for pages listed in `localized` (one locale-less path per language).
+ */
+export function switchLocalePath(pathname: string, to: Locale, localized: readonly Record<Locale, string>[] = []) {
   const rest = pathname.replace(LOCALE_PREFIX, "");
-  return `/${to}${rest}`;
+  const match = localized.find((paths) => LOCALES.some((l) => paths[l] === rest));
+  return `/${to}${match ? match[to] : rest}`;
 }
 
 const dictionary = {

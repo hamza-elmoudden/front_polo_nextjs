@@ -3,7 +3,7 @@ import "server-only";
 import { getRouteIndexData } from "./data";
 import { HREFLANG, LOCALES, localePath, slugPaths, xDefaultLocale, type Locale } from "./i18n";
 import { siteUrl } from "./sanity/env";
-import { resolveCanonical } from "./seo";
+import { indexableLocales } from "./seo";
 import type { LocaleValue } from "./sanity/types";
 
 /**
@@ -56,11 +56,7 @@ type Indexing = { noIndex?: boolean; canonicalUrl?: string | null };
 
 /** A URL goes in the sitemap only if it's indexable and is its own canonical. */
 function indexedLocales(paths: Record<Locale, string>, locales: Locale[], doc: Indexing | undefined) {
-  if (doc?.noIndex) return [];
-  return locales.filter((l) => {
-    const canonical = resolveCanonical(doc?.canonicalUrl, l);
-    return !canonical || canonical === absoluteUrl(l, paths[l]);
-  });
+  return indexableLocales((l) => absoluteUrl(l, paths[l]), locales, doc);
 }
 
 /** The same path in every language. */

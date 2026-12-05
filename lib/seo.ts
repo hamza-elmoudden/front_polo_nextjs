@@ -10,8 +10,16 @@ import { SITE_NAME } from "./site";
  * documents with a localized slug (see `slugPaths()`).
  * `locales` lists the languages that have their own content (default: both). A page viewed in
  * a language it lacks only shows fallback text, so it canonicalizes to a language that has it.
+ * `requestPath` is the locale-less path actually requested, when it can differ from `path`.
  */
-type Fallback = { title?: string; description?: string; path: string | Record<Locale, string>; locales?: readonly Locale[] };
+type Fallback = {
+  title?: string;
+  description?: string;
+  path: string | Record<Locale, string>;
+  locales?: readonly Locale[];
+  requestPath?: string;
+  noIndex?: boolean;
+};
 
 /**
  * Resolves the editor-written `seo.canonicalUrl` for one language. Editors enter
@@ -33,6 +41,22 @@ export function resolveCanonical(raw: string | null | undefined, locale: Locale)
   return `${siteUrl}${localized}${url.search}`;
 }
 
+/**
+ * The languages that may appear in hreflang (HTML and XML sitemap alike): indexable
+ * and their own canonical. Pointing hreflang at any other URL contradicts its canonical.
+ */
+export function indexableLocales(
+  url: (locale: Locale) => string,
+  locales: readonly Locale[],
+  doc: { noIndex?: boolean; canonicalUrl?: string | null } | null | undefined,
+): Locale[] {
+  if (doc?.noIndex) return [];
+  return locales.filter((l) => {
+    const canonical = resolveCanonical(doc?.canonicalUrl, l);
+    return !canonical || canonical === url(l);
+  });
+}
+
 /** SEO keywords in `locale`, falling back to the other language (legacy documents store a plain list). */
 function keywordsFor(keywords: NonNullable<Seo>["keywords"], locale: Locale) {
   if (!keywords) return undefined;
@@ -51,8 +75,18 @@ export function buildMetadata(seo: Seo | undefined, fallback: Fallback, locale: 
   const url = (l: Locale) => `${siteUrl}${localePath(l, pathFor(l))}`;
   const canonicalLocale = available.includes(locale) ? locale : preferredLocale(available);
   const canonical = resolveCanonical(seo?.canonicalUrl, canonicalLocale) || url(canonicalLocale);
-  const languages: Record<string, string> = Object.fromEntries(available.map((l) => [HREFLANG[l], url(l)]));
-  languages["x-default"] = url(xDefaultLocale(available));
+  const noIndex = Boolean(seo?.noIndex || fallback.noIndex);
+  const hreflangLocales = noIndex ? [] : indexableLocales(url, available, seo);
+  // Only a page that is in its own hreflang set may carry one: it needs a self-reference
+  // that agrees with its canonical.
+  const requested = fallback.requestPath ?? pathFor(locale);
+  const languages: Record<string, string> | undefined =
+    hreflangLocales.includes(locale) && requested === pathFor(locale)
+      ? {
+          ...Object.fromEntries(hreflangLocales.map((l) => [HREFLANG[l], url(l)])),
+          "x-default": url(xDefaultLocale(hreflangLocales)),
+        }
+      : undefined;
   const ogImage = hasImage(seo?.ogImage)
     ? urlFor(seo.ogImage).width(1200).height(630).fit("crop").url()
     : undefined;
@@ -63,7 +97,8 @@ export function buildMetadata(seo: Seo | undefined, fallback: Fallback, locale: 
     description,
     keywords: keywordsFor(seo?.keywords, locale),
     alternates: { canonical, languages },
-    robots: seo?.noIndex ? { index: false, follow: false } : undefined,
+    // `fallback.noIndex` pages stay out of the index but their links are followed.
+    robots: noIndex ? { index: false, follow: !seo?.noIndex } : undefined,
     openGraph: {
       title: tr(seo?.ogTitle) || title,
       description: tr(seo?.ogDescription) || description,
