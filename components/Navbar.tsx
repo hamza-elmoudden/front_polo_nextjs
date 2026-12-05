@@ -21,16 +21,20 @@ type Props = {
   menuLabel: string;
   languageLabel: string;
   themeLabel: string;
+  /** Pages whose slug differs per language, as locale-less paths. */
+  localizedPaths: Record<Locale, string>[];
 };
 
 function LanguageSwitch({
   locale,
   pathname,
   label,
+  localizedPaths,
 }: {
   locale: Locale;
   pathname: string;
   label: string;
+  localizedPaths: Record<Locale, string>[];
 }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -85,7 +89,7 @@ function LanguageSwitch({
         {LOCALES.map((l) => (
           <li key={l}>
             <Link
-              href={switchLocalePath(pathname, l)}
+              href={switchLocalePath(pathname, l, localizedPaths)}
               className="flex items-center gap-3 rounded-xl px-3 py-2 text-[0.9rem] font-medium text-fg transition-colors duration-200 hover:bg-surface hover:text-accent aria-[current=true]:bg-primary-strong aria-[current=true]:text-on-primary"
               hrefLang={HREFLANG[l]}
               lang={HREFLANG[l]}
@@ -103,7 +107,7 @@ function LanguageSwitch({
   );
 }
 
-export function Navbar({ items, locale, homeHref, ctaHref, ctaLabel, menuLabel, languageLabel, themeLabel }: Props) {
+export function Navbar({ items, locale, homeHref, ctaHref, ctaLabel, menuLabel, languageLabel, themeLabel, localizedPaths }: Props) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
@@ -154,7 +158,7 @@ export function Navbar({ items, locale, homeHref, ctaHref, ctaLabel, menuLabel, 
 
         <div className="flex items-center gap-4 max-md:hidden">
           <ThemeToggle label={themeLabel} />
-          <LanguageSwitch locale={locale} pathname={pathname} label={languageLabel} />
+          <LanguageSwitch locale={locale} pathname={pathname} label={languageLabel} localizedPaths={localizedPaths} />
           <Link href={ctaHref} className={`${navCta} px-[1.4rem] py-2 font-bold`}>
             {ctaLabel}
           </Link>
@@ -162,7 +166,7 @@ export function Navbar({ items, locale, homeHref, ctaHref, ctaLabel, menuLabel, 
 
         <div className="hidden items-center gap-3 max-md:flex">
         <ThemeToggle label={themeLabel} />
-        <LanguageSwitch locale={locale} pathname={pathname} label={languageLabel} />
+        <LanguageSwitch locale={locale} pathname={pathname} label={languageLabel} localizedPaths={localizedPaths} />
         <button
           type="button"
           className="group flex cursor-pointer flex-col gap-[5px] border-0 bg-transparent p-1"
