@@ -213,6 +213,8 @@ const dictionary = {
       subject: "Free 24h trial",
       note: "Leave your email and phone number. The number must be on WhatsApp: we send your trial access there.",
       phone: "WhatsApp number",
+      close: "Close",
+      later: "Maybe later",
     },
     form: {
       required: "Please fill in all required fields.",
@@ -389,6 +391,8 @@ const dictionary = {
       subject: "Darmowy test 24h",
       note: "Podaj e-mail i numer telefonu. Numer musi mieć WhatsApp — tam wyślemy dostęp testowy.",
       phone: "Numer WhatsApp",
+      close: "Zamknij",
+      later: "Może później",
     },
     form: {
       required: "Uzupełnij wszystkie wymagane pola.",
@@ -565,6 +569,8 @@ const dictionary = {
       subject: "24 saat ücretsiz deneme",
       note: "E-posta adresinizi ve telefon numaranızı bırakın. Numara WhatsApp'ta kayıtlı olmalı: deneme erişiminizi oraya gönderiyoruz.",
       phone: "WhatsApp numarası",
+      close: "Kapat",
+      later: "Belki sonra",
     },
     form: {
       required: "Lütfen tüm zorunlu alanları doldurun.",
@@ -741,6 +747,8 @@ const dictionary = {
       subject: "Kostenloser 24h-Test",
       note: "Gib deine E-Mail und Telefonnummer an. Die Nummer muss WhatsApp haben: Dorthin schicken wir deinen Testzugang.",
       phone: "WhatsApp-Nummer",
+      close: "Schließen",
+      later: "Vielleicht später",
     },
     form: {
       required: "Bitte fülle alle Pflichtfelder aus.",
