@@ -5,6 +5,7 @@ import { Footer } from "@/components/Footer";
 import { JsonLd } from "@/components/JsonLd";
 import { Navbar } from "@/components/Navbar";
 import { ScrollToTop } from "@/components/ScrollToTop";
+import { TrialPopup } from "@/components/TrialPopup";
 import { getContactInfo, getFooter, getNavbar } from "@/lib/data";
 import { HREFLANG, LOCALES, t } from "@/lib/i18n";
 import { graph, organizationNode, websiteNode } from "@/lib/jsonld";
@@ -78,6 +79,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
         />
         <main className="flex-1">{children}</main>
         <ScrollToTop label={ui.backToTop} />
+        <TrialPopup labels={ui.trial} ctaHref={href("/contact#trial")} />
         <Footer footer={footer} contact={contact} nav={nav} year={year} />
       </body>
     </html>
