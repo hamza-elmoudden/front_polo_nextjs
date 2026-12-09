@@ -1,18 +1,48 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 import { createOrder, type FormState } from "@/app/actions";
 import type { Dict, Locale } from "@/lib/i18n";
 import { PhoneField } from "@/components/PhoneField";
+import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { btnOutline, btnPrimary, fieldInput, fieldLabel, formCard, formGrid, formMsgErr, formMsgOk, honeypot } from "@/lib/ui";
 
-const initial: FormState = { status: "idle", message: "" };
+const initial: FormState & { whatsapp?: string } = { status: "idle", message: "" };
 
-type Props = { planId: string; whatsappHref?: string | null; locale: Locale; labels: Dict["order"] };
+type Props = {
+  planId: string;
+  /** Plan name + price, written into the WhatsApp message. */
+  planTitle: string;
+  /** wa.me link with a generic plan message (used before the form is sent). */
+  whatsappHref?: string | null;
+  /** wa.me link without text: the order details are appended once the order is saved. */
+  whatsappBase?: string | null;
+  whatsappIcon?: string | null;
+  locale: Locale;
+  labels: Dict["order"];
+};
 
-export function OrderForm({ planId, whatsappHref, locale, labels }: Props) {
+type OrderState = FormState & { whatsapp?: string };
+
+export function OrderForm({ planId, planTitle, whatsappHref, whatsappBase, whatsappIcon, locale, labels }: Props) {
   const ui = { order: labels };
-  const [state, action, pending] = useActionState(createOrder, initial);
+  const [state, action, pending] = useActionState(async (prev: OrderState, form: FormData): Promise<OrderState> => {
+    const result = await createOrder(prev, form);
+    if (result.status !== "success" || !whatsappBase || form.get("website")) return result;
+    // Pre-filled WhatsApp message with the order details the customer just entered.
+    const text = [
+      `${ui.order.title}: ${planTitle}`,
+      `${ui.order.fullname}: ${String(form.get("fullname") ?? "").trim()}`,
+      `${ui.order.email}: ${String(form.get("email") ?? "").trim()}`,
+    ].join("\n");
+    return { ...result, whatsapp: `${whatsappBase}?text=${encodeURIComponent(text)}` };
+  }, initial);
+
+  // Once the order is saved, take the customer to WhatsApp with the message ready to send.
+  // Same-tab navigation: popup blockers stop window.open after an async action.
+  useEffect(() => {
+    if (state.whatsapp) window.location.assign(state.whatsapp);
+  }, [state.whatsapp]);
 
   return (
     <div className={formCard}>
@@ -22,10 +52,10 @@ export function OrderForm({ planId, whatsappHref, locale, labels }: Props) {
       {state.status === "success" ? (
         <div className={formMsgOk} role="status">
           {state.message}
-          {whatsappHref && (
+          {(state.whatsapp || whatsappHref) && (
             <>
               {" "}
-              <a href={whatsappHref} className="font-bold text-on-tint underline" target="_blank" rel="noopener noreferrer">
+              <a href={state.whatsapp || whatsappHref!} className="font-bold text-on-tint underline" target="_blank" rel="noopener noreferrer">
                 {ui.order.whatsapp} →
               </a>
             </>
@@ -61,7 +91,7 @@ export function OrderForm({ planId, whatsappHref, locale, labels }: Props) {
           </button>
           {whatsappHref && (
             <a href={whatsappHref} className={btnOutline} target="_blank" rel="noopener noreferrer">
-              💬 {ui.order.whatsapp}
+              <WhatsAppIcon icon={whatsappIcon} className="size-5" /> {ui.order.whatsapp}
             </a>
           )}
         </form>
