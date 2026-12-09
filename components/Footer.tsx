@@ -2,7 +2,9 @@ import Link from "next/link";
 import { getI18n } from "@/lib/locale";
 import type { ContactInfo, Footer as FooterDoc } from "@/lib/sanity/types";
 import { SITE_NAME, whatsappLink, type NavItem } from "@/lib/site";
+import { whatsappIconUrl } from "@/lib/sanity/image";
 import { Logo } from "./Logo";
+import { WhatsAppIcon } from "./WhatsAppIcon";
 
 const contactItem = "group mb-[0.9rem] flex items-center gap-3 text-[0.87rem] break-words text-tint/85 transition-colors duration-300";
 const contactIcon =
@@ -16,6 +18,7 @@ type Props = { footer: FooterDoc; contact: ContactInfo; nav: NavItem[]; year: nu
 export async function Footer({ footer, contact, nav, year }: Props) {
   const { ui, tr, href } = await getI18n();
   const wa = whatsappLink(contact);
+  const waIcon = whatsappIconUrl(contact);
   const email = contact?.email;
   const facebook = contact?.facebook;
   const address = tr(contact?.address);
@@ -32,7 +35,7 @@ export async function Footer({ footer, contact, nav, year }: Props) {
           <div className="flex gap-3">
             {wa && (
               <a href={wa} className={socialIcon} title="WhatsApp" aria-label="WhatsApp" target="_blank" rel="noopener noreferrer">
-                💬
+                <WhatsAppIcon icon={waIcon} />
               </a>
             )}
             {facebook && (
@@ -68,9 +71,8 @@ export async function Footer({ footer, contact, nav, year }: Props) {
             </a>
           )}
           {wa && (
-            <a href={wa} className={`${contactItem} hover:text-white`} target="_blank" rel="noopener noreferrer">
-              <span className={contactIcon} aria-hidden>💬</span>
-              {contact?.whatsapp}
+            <a href={wa} className={`${contactItem} hover:text-white`} title="WhatsApp" aria-label="WhatsApp" target="_blank" rel="noopener noreferrer">
+              <span className={contactIcon} aria-hidden><WhatsAppIcon icon={waIcon} className="size-4" /></span>
             </a>
           )}
           {facebook && (
