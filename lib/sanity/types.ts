@@ -56,6 +56,7 @@ export type BlogPage = {
 
 export type ContactInfo = {
   whatsapp?: string;
+  whatsappIcon?: SanityImage;
   email?: string;
   facebook?: string;
   address?: LocaleValue;
