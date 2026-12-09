@@ -10,6 +10,7 @@ import { TestimonialsSection } from "@/components/TestimonialsSection";
 import { getContactInfo, getPlan } from "@/lib/data";
 import { localePath, slugPaths } from "@/lib/i18n";
 import { getI18n } from "@/lib/locale";
+import { whatsappIconUrl } from "@/lib/sanity/image";
 import { productNode } from "@/lib/jsonld";
 import { getRoute, slugParams } from "@/lib/routes";
 import { buildMetadata } from "@/lib/seo";
@@ -105,7 +106,7 @@ async function PlanDetails({ params }: Pick<PageProps<"/[lang]/plans/[slug]">, "
           )}
         </div>
 
-        <OrderForm planId={plan._id} whatsappHref={wa} locale={locale} labels={ui.order} />
+        <OrderForm planId={plan._id} whatsappHref={wa} whatsappBase={whatsappLink(contact)} planTitle={`${card.title} (${card.price})`} whatsappIcon={whatsappIconUrl(contact)} locale={locale} labels={ui.order} />
       </div>
     </>
   );
