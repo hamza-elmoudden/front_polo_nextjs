@@ -6,13 +6,15 @@ import { JsonLd } from "@/components/JsonLd";
 import { Navbar } from "@/components/Navbar";
 import { ScrollToTop } from "@/components/ScrollToTop";
 import { TrialPopup } from "@/components/TrialPopup";
+import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { getContactInfo, getFooter, getNavbar } from "@/lib/data";
 import { HREFLANG, LOCALES, t } from "@/lib/i18n";
 import { graph, organizationNode, websiteNode } from "@/lib/jsonld";
 import { getI18n } from "@/lib/locale";
 import { getRouteIndex } from "@/lib/routes";
+import { whatsappIconUrl } from "@/lib/sanity/image";
 import { siteUrl } from "@/lib/sanity/env";
-import { SITE_NAME, buildNav } from "@/lib/site";
+import { SITE_NAME, buildNav, whatsappLink } from "@/lib/site";
 import { themeScript } from "@/lib/theme";
 import "../globals.css";
 
@@ -57,6 +59,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
     getRouteIndex(),
   ]);
   const nav = buildNav(navbar, locale);
+  const wa = whatsappLink(contact);
 
   return (
     // data-theme is corrected by the inline script before paint, hence suppressHydrationWarning.
@@ -79,6 +82,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
         />
         <main className="flex-1">{children}</main>
         <ScrollToTop label={ui.backToTop} />
+        {wa && <WhatsAppButton href={wa} icon={whatsappIconUrl(contact)} label={ui.order.whatsapp} />}
         <TrialPopup labels={ui.trial} ctaHref={href("/contact#trial")} />
         <Footer footer={footer} contact={contact} nav={nav} year={year} />
       </body>
