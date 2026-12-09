@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { ContactForm } from "@/components/ContactForm";
 import { PageHero } from "@/components/PageHero";
+import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { getContactInfo } from "@/lib/data";
 import { getI18n } from "@/lib/locale";
+import { whatsappIconUrl } from "@/lib/sanity/image";
 import { buildMetadata } from "@/lib/seo";
 import { whatsappLink } from "@/lib/site";
 import { featureIcon, infoCard, infoCardHover, section } from "@/lib/ui";
@@ -30,11 +32,10 @@ export default async function ContactPage() {
           <div className="flex flex-col gap-4" hidden={!hasDetails}>
             <h2 className="sr-only">{ui.contact.label}</h2>
             {wa && (
-              <a href={wa} className={`${infoCard} ${infoCardHover} text-fg`} target="_blank" rel="noopener noreferrer">
-                <span className={featureIcon} aria-hidden>💬</span>
+              <a href={wa} className={`${infoCard} ${infoCardHover} text-fg`} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" title="WhatsApp">
+                <span className={featureIcon} aria-hidden><WhatsAppIcon icon={whatsappIconUrl(contact)} className="size-6" /></span>
                 <div className="break-words whitespace-pre-line">
                   <h3 className="block text-xs font-semibold tracking-[0.05em] text-subtle uppercase">{ui.contact.whatsapp}</h3>
-                  {contact?.whatsapp}
                 </div>
               </a>
             )}
