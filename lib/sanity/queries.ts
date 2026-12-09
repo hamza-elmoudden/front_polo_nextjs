@@ -27,7 +27,7 @@ export const BLOG_PAGE_QUERY = `*[_type == "blogPage"][0] {
 }`;
 
 export const CONTACT_INFO_QUERY = `*[_type == "contactInfo"][0] {
-  whatsapp, email, facebook, address
+  whatsapp, whatsappIcon, email, facebook, address
 }`;
 
 export const FOOTER_QUERY = `*[_type == "footer"][0] { title, text }`;
