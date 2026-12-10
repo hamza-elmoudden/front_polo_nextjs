@@ -25,9 +25,15 @@ export async function CountriesSection() {
       <ul className="mx-auto mb-10 flex max-w-[900px] flex-wrap justify-center gap-3">
         {COUNTRY_CODES.map((code) => (
           <li key={code} className="flex items-center gap-2 rounded-full border border-line bg-card px-4 py-2 text-[0.9rem] font-semibold text-fg">
-            <span aria-hidden className="rounded bg-tint px-1.5 text-[0.7rem] font-bold text-on-tint">
-              {code}
-            </span>
+            {/* eslint-disable-next-line @next/next/no-img-element -- tiny static SVG, nothing to optimize */}
+            <img
+              src={`/flags/${code.toLowerCase()}.svg`}
+              alt=""
+              width={24}
+              height={16}
+              loading="lazy"
+              className="h-4 w-6 shrink-0 rounded-[3px] shadow-[0_0_0_1px_rgb(0_0_0/0.12)]"
+            />
             {names.of(code)}
           </li>
         ))}
