@@ -5,8 +5,8 @@ type Lang = "en" | "pl" | "tr" | "de";
 
 export type LocaleValue = { [L in Lang]?: string | null } | null | undefined;
 
-/** `localeTags`: one list per language. */
-export type LocaleTags = { [L in Lang]?: string[] | null } | null | undefined;
+/** `localeTags`: comma-separated text per language (older documents store a list per language). */
+export type LocaleTags = { [L in Lang]?: string | string[] | null } | null | undefined;
 
 export type SanityImage = {
   _type?: "image";

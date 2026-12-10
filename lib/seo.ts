@@ -57,12 +57,17 @@ export function indexableLocales(
   });
 }
 
-/** SEO keywords in `locale`, falling back to the other language (legacy documents store a plain list). */
+/** Splits comma- or line-separated keyword text; older documents already store a list. */
+function toKeywords(value: string | string[] | null | undefined): string[] {
+  const list = typeof value === "string" ? value.split(/[,\n]/) : (value ?? []);
+  return list.map((k) => k.trim()).filter(Boolean);
+}
+
+/** SEO keywords in `locale`, falling back to the first language that has any (the oldest documents store one plain list). */
 function keywordsFor(keywords: NonNullable<Seo>["keywords"], locale: Locale) {
   if (!keywords) return undefined;
   if (Array.isArray(keywords)) return keywords;
-  const list = keywords[locale]?.length ? keywords[locale] : LOCALES.map((l) => keywords[l]).find((k) => k?.length);
-  return list?.length ? list : undefined;
+  return [locale, ...LOCALES].map((l) => toKeywords(keywords[l])).find((k) => k.length);
 }
 
 /** Maps a Sanity `seo` object onto Next metadata, with page-level fallbacks. */
