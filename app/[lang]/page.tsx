@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ChannelsSlider } from "@/components/ChannelsSlider";
+import { CountriesSection } from "@/components/CountriesSection";
 import { FaqSection } from "@/components/FaqSection";
 import { FeaturesSection } from "@/components/FeaturesSection";
 import { Hero } from "@/components/Hero";
@@ -44,6 +45,7 @@ export default async function HomePage() {
       {jsonLd["@graph"].length > 0 && <JsonLd data={jsonLd} />}
       <Hero home={home} />
       <ChannelsSlider />
+      <CountriesSection />
       <InfoSections sections={infoSections} eagles mockup />
       <FeaturesSection />
       <WaveDivider />
