@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { getI18n } from "@/lib/locale";
-import type { HomePage } from "@/lib/sanity/types";
-import { btnOutline, btnWarm } from "@/lib/ui";
+import type { HomePage, Plan } from "@/lib/sanity/types";
+import { btnOutline, btnWarm, cardSave } from "@/lib/ui";
+import { bestSellerId, toPlanCard } from "@/components/PricingSection";
 import { HeroTitle } from "@/components/HeroText";
 import { localSrcSet, localVariant } from "@/lib/local-images";
 
@@ -9,8 +10,19 @@ import { localSrcSet, localVariant } from "@/lib/local-images";
 const fadeUp = "motion-safe:animate-fade-up";
 const delay = (k: number) => ({ animationDelay: `${400 + k * 150}ms` });
 
-export async function Hero({ home }: { home: HomePage }) {
-  const { ui, tr, href } = await getI18n();
+/** Plans highlighted in the hero, matched by their English slug, in display order. */
+const HERO_PLANS = [
+  { slug: "iptv-12-months", border: "bg-[linear-gradient(135deg,var(--color-primary-strong),var(--color-warm-2),var(--color-warm-5),var(--color-primary-strong))] shadow-glow-lg" },
+  { slug: "iptv-1-month", border: "bg-gradient-cool shadow-glow" },
+];
+
+export async function Hero({ home, plans }: { home: HomePage; plans: Plan[] }) {
+  const { locale, ui, tr, href } = await getI18n();
+  const featuredId = bestSellerId(plans);
+  const heroPlans = HERO_PLANS.flatMap(({ slug, border }) => {
+    const plan = plans.find((p) => p.slug?.en === slug);
+    return plan ? [{ ...toPlanCard(plan, locale, featuredId), border }] : [];
+  });
   const title = tr(home?.title) || ui.hero.title;
   const desc = tr(home?.shortDescription) || ui.hero.desc;
 
@@ -62,7 +74,38 @@ export async function Hero({ home }: { home: HomePage }) {
           {desc}
         </p>
 
-        <div style={delay(2)} className={`flex flex-wrap gap-4 max-[480px]:flex-col ${fadeUp}`}>
+        {heroPlans.length > 0 && (
+          <div style={delay(2)} className={`mb-8 grid max-w-[480px] grid-cols-2 gap-4 max-[360px]:grid-cols-1 ${fadeUp}`}>
+            {heroPlans.map((plan) => (
+              // The outer box is the moving colored border: its 3px padding stays visible around the card.
+              <Link
+                key={plan.id}
+                href={plan.href}
+                className={`relative flex rounded-2xl bg-size-[300%_300%] p-[3px] transition-transform duration-300 hover:-translate-y-1 focus-visible:ring-4 focus-visible:ring-ring active:scale-[0.98] motion-safe:animate-[rainbow-shift_3s_ease-in-out_infinite] ${plan.border}`}
+              >
+                {plan.featured && (
+                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-gradient-warm px-3 py-0.5 text-[0.68rem] font-extrabold whitespace-nowrap text-on-warm uppercase">
+                    {ui.plans.bestSeller}
+                  </span>
+                )}
+                <span className="flex w-full flex-col items-center rounded-[13px] bg-card px-3 py-4 text-center">
+                  <span className="text-[0.95rem] font-extrabold text-accent">{plan.title}</span>
+                  <span className="bg-gradient-ink text-[1.7rem] leading-tight font-black text-gradient">{plan.price}</span>
+                  {plan.oldPrice && (
+                    <span className="text-[0.82rem] text-subtle">
+                      <s>{plan.oldPrice}</s>
+                      <span className={cardSave}>
+                        {ui.plans.save} {plan.savePercent}%
+                      </span>
+                    </span>
+                  )}
+                </span>
+              </Link>
+            ))}
+          </div>
+        )}
+
+        <div style={delay(3)} className={`flex flex-wrap gap-4 max-[480px]:flex-col ${fadeUp}`}>
           <Link href={href("/#plans")} className={btnWarm}>
             🎬 {ui.explorePlans}
           </Link>
@@ -72,7 +115,7 @@ export async function Hero({ home }: { home: HomePage }) {
         </div>
 
         <div
-          style={delay(3)}
+          style={delay(4)}
           className={`mt-12 flex gap-10 border-t border-line pt-8 max-md:gap-6 max-[480px]:flex-wrap ${fadeUp}`}
         >
           {ui.hero.stats.map(([num, label]) => (
