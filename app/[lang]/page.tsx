@@ -26,7 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
-  const [{ locale, ui, tr }, home, infoSections, plans, planSection, faq] = await Promise.all([
+  const [{ locale, ui, tr, href }, home, infoSections, plans, planSection, faq] = await Promise.all([
     getI18n(),
     getHomePage(),
     getInfoSections(),
@@ -45,14 +45,14 @@ export default async function HomePage() {
       {jsonLd["@graph"].length > 0 && <JsonLd data={jsonLd} />}
       <Hero home={home} plans={plans} />
       <ChannelsSlider />
-      <CountriesSection />
+      <CountriesSection locale={locale} ui={ui} href={href} />
       <InfoSections sections={infoSections} eagles mockup />
-      <FeaturesSection />
+      <FeaturesSection locale={locale} ui={ui} />
       <WaveDivider />
       <MoviesSlider />
       <WaveDivider variant="b" />
       <TestimonialsSection />
-      <FreeTrialSection />
+      <FreeTrialSection ui={ui} href={href} />
       <PricingSection plans={plans} section={planSection} eagles />
       <WaveDivider />
       <FaqSection faq={faq} />
