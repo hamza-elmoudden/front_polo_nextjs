@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { ContactForm } from "@/components/ContactForm";
+import { FeaturesSection } from "@/components/FeaturesSection";
+import { InfoSections } from "@/components/InfoSections";
 import { PageHero } from "@/components/PageHero";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
-import { getContactInfo } from "@/lib/data";
+import { getContactInfo, getInfoSections } from "@/lib/data";
 import { getI18n } from "@/lib/locale";
 import { whatsappIconUrl } from "@/lib/sanity/image";
 import { buildMetadata } from "@/lib/seo";
@@ -15,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ContactPage() {
-  const [{ locale, ui, tr }, contact] = await Promise.all([getI18n(), getContactInfo()]);
+  const [{ locale, ui, tr }, contact, infoSections] = await Promise.all([getI18n(), getContactInfo(), getInfoSections()]);
   const wa = whatsappLink(contact);
   const address = tr(contact?.address);
   const hasDetails = Boolean(wa || contact?.email || contact?.facebook || address);
@@ -70,6 +72,8 @@ export default async function ContactPage() {
           <ContactForm locale={locale} labels={ui.contact} trial={ui.trial} />
         </div>
       </section>
+      {infoSections.length > 0 && <InfoSections sections={infoSections} id="info" />}
+      <FeaturesSection locale={locale} ui={ui} />
     </>
   );
 }
