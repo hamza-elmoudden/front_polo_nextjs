@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { InfoSections } from "@/components/InfoSections";
 import { JsonLd } from "@/components/JsonLd";
 import { PageHero } from "@/components/PageHero";
 import { WaveDivider } from "@/components/WaveDivider";
+import { getInfoSections } from "@/lib/data";
 import { HREFLANG, localePath } from "@/lib/i18n";
 import { ORG_ID, WEBSITE_ID } from "@/lib/jsonld";
 import { getI18n } from "@/lib/locale";
@@ -16,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function PolicyPage() {
-  const { locale, ui, href } = await getI18n();
+  const [{ locale, ui, href }, infoSections] = await Promise.all([getI18n(), getInfoSections()]);
   const url = `${siteUrl}${localePath(locale, "/policy")}`;
 
   return (
@@ -51,6 +53,7 @@ export default async function PolicyPage() {
           </div>
         </div>
       </section>
+      {infoSections.length > 0 && <InfoSections sections={infoSections} id="info" />}
     </>
   );
 }
