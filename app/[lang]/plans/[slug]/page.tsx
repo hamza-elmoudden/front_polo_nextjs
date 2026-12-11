@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { Suspense } from "react";
+import { CountriesSection } from "@/components/CountriesSection";
 import { JsonLd } from "@/components/JsonLd";
 import { OrderForm } from "@/components/OrderForm";
 import { toPlanCard } from "@/components/PricingSection";
@@ -37,7 +38,8 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/plans/[slu
 
 // `params` is URL data: with partialPrefetching it must be read inside
 // <Suspense> so the route's App Shell stays shared across every plan link.
-export default function PlanPage({ params }: PageProps<"/[lang]/plans/[slug]">) {
+export default async function PlanPage({ params }: PageProps<"/[lang]/plans/[slug]">) {
+  const { locale, ui, href } = await getI18n();
   return (
     <>
       <section className={sectionTop}>
@@ -45,6 +47,7 @@ export default function PlanPage({ params }: PageProps<"/[lang]/plans/[slug]">) 
           <PlanDetails params={params} />
         </Suspense>
       </section>
+      <CountriesSection locale={locale} ui={ui} href={href} />
       <TestimonialsSection />
     </>
   );
