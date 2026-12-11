@@ -74,10 +74,10 @@ export function preferredLocale(available: readonly Locale[]): Locale {
   return available.includes(DEFAULT_LOCALE) ? DEFAULT_LOCALE : (available[0] ?? DEFAULT_LOCALE);
 }
 
-/** Language for visitors whose language has no version of the page. */
-export const X_DEFAULT_LOCALE: Locale = "en";
+/** Language for visitors whose language has no version of the page: Poland is the primary market. */
+export const X_DEFAULT_LOCALE: Locale = "pl";
 
-/** Language the hreflang `x-default` alternate points to: English when the page has it. */
+/** Language the hreflang `x-default` alternate points to: Polish when the page has it. */
 export function xDefaultLocale(available: readonly Locale[]): Locale {
   return available.includes(X_DEFAULT_LOCALE) ? X_DEFAULT_LOCALE : preferredLocale(available);
 }

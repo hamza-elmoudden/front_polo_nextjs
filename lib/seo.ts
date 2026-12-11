@@ -103,7 +103,7 @@ export function buildMetadata(seo: Seo | undefined, fallback: Fallback, locale: 
     keywords: keywordsFor(seo?.keywords, locale),
     alternates: { canonical, languages },
     // `fallback.noIndex` pages stay out of the index but their links are followed.
-    robots: noIndex ? { index: false, follow: !seo?.noIndex } : undefined,
+    robots: noIndex ? { index: false, follow: !seo?.noIndex } : { index: true, follow: true },
     openGraph: {
       title: tr(seo?.ogTitle) || title,
       description: tr(seo?.ogDescription) || description,
