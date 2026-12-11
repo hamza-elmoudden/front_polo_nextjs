@@ -1,14 +1,13 @@
 import Link from "next/link";
 import { HREFLANG } from "@/lib/i18n";
-import { getI18n } from "@/lib/locale";
+import type { getI18n } from "@/lib/locale";
 import { btnWarm, section, sectionHeadCenter, sectionLabel, sectionSubCenter, sectionTitle } from "@/lib/ui";
 
 /** Popular choices (ISO 3166-1 alpha-2). Only examples: the section says any other country can be requested. */
 const COUNTRY_CODES = ["PL", "GB", "DE", "TR", "US", "CA", "FR", "IT", "ES", "NL", "BE", "SE", "PT", "BR", "MX", "MA"];
 
 /** "Choose your country": tells visitors they are not limited to the site's languages or the listed countries. */
-export async function CountriesSection() {
-  const { locale, ui, href } = await getI18n();
+export function CountriesSection({ locale, ui, href }: Pick<Awaited<ReturnType<typeof getI18n>>, "locale" | "ui" | "href">) {
   const t = ui.countryChoice;
   const names = new Intl.DisplayNames(HREFLANG[locale], { type: "region" });
 

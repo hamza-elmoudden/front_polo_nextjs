@@ -320,7 +320,7 @@ const dictionary = {
     features: {
       label: "Dlaczego my",
       title: "Wszystko, czego potrzebujesz, w jednej subskrypcji",
-      sub: "Telewizja na żywo, filmy, sport i streaming 4K na każdym urządzeniu — w jednym pakiecie.",
+      sub: "Telewizja IPTV na żywo, filmy, sport i streaming 4K na każdym urządzeniu — w jednym pakiecie, bez kabli i anten",
     },
     countryChoice: {
       label: "Twój kraj",
@@ -398,8 +398,8 @@ const dictionary = {
     },
     trial: {
       label: "Darmowy test",
-      title: "Przetestuj za darmo przez 24 godziny",
-      sub: "Nie masz pewności? Sprawdź wszystkie kanały, filmy i seriale na swoich urządzeniach przez cały dzień — bez płatności i zobowiązań.",
+      title: "Przetestuj IPTV za darmo przez 24 godziny",
+      sub: "Sprawdź wszystkie kanały, filmy i seriale na żywo na swoich urządzeniach przez cały dzień — bez płatności i zobowiązań.",
       perks: ["Wszystkie kanały i VOD", "Jakość Full HD i 4K", "Bez płatności"],
       cta: "Odbierz darmowy test",
       subject: "Darmowy test 24h",

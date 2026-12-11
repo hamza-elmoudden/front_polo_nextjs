@@ -1,10 +1,9 @@
 import Link from "next/link";
-import { getI18n } from "@/lib/locale";
+import type { getI18n } from "@/lib/locale";
 import { btnWarm, section } from "@/lib/ui";
 
 /** "Free 24h trial" call to action: links to the contact form in trial mode (`/contact#trial`). */
-export async function FreeTrialSection() {
-  const { ui, href } = await getI18n();
+export function FreeTrialSection({ ui, href }: Pick<Awaited<ReturnType<typeof getI18n>>, "ui" | "href">) {
   const t = ui.trial;
 
   return (

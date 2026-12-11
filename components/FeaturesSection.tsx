@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { FeaturesGrid } from "@/components/FeaturesGrid";
 import { FEATURES, type FeatureIcon } from "@/lib/features";
-import { getI18n } from "@/lib/locale";
+import type { getI18n } from "@/lib/locale";
 import { section, sectionHeadCenter } from "@/lib/ui";
 
 // Lucide-style outline icons (24×24, stroke = currentColor).
@@ -62,9 +62,7 @@ const spotlight: CSSProperties = {
 };
 
 /** "Why choose us" grid of six feature cards (home page, between About and Movies). */
-export async function FeaturesSection() {
-  const { locale, ui } = await getI18n();
-
+export function FeaturesSection({ locale, ui }: Pick<Awaited<ReturnType<typeof getI18n>>, "locale" | "ui">) {
   return (
     <section
       id="features"
