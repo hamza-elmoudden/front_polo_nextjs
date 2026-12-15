@@ -1,9 +1,10 @@
 // JSON-LD builders following the shapes in schema_query/schema.js.txt.
-import { HREFLANG, LOCALES, LOCALE_COUNTRY, getDict, localePath, slugPaths, t, type Locale } from "./i18n";
+import { HREFLANG, LOCALES, LOCALE_COUNTRY, localePath, slugPaths, t, type Locale } from "./i18n";
 import { siteUrl } from "./sanity/env";
 import { hasImage, urlFor } from "./sanity/image";
+import { averageStars, ratedReviews } from "./reviews";
 import type { ContactInfo, FaqPage, Plan } from "./sanity/types";
-import { SITE_NAME, currencyCode, whatsappLink } from "./site";
+import { SITE_NAME, planPrices, whatsappLink } from "./site";
 
 export const ORG_ID = `${siteUrl}/#organization`;
 export const WEBSITE_ID = `${siteUrl}/#website`;
@@ -51,40 +52,57 @@ export function websiteNode(locale: Locale) {
   };
 }
 
-/** A plan is a digital subscription: a Service, so there is no shipping or physical-goods markup. */
-export function serviceNode(plan: Plan, locale: Locale) {
+/**
+ * A plan as a Product (digital subscription: no shipping markup). Ratings come only from the
+ * Studio's `review` documents, which are loaded on the plan page, where they are also visible.
+ */
+export function productNode(plan: Plan, locale: Locale) {
   const url = `${siteUrl}${localePath(locale, slugPaths("/plans", plan.slug)[locale])}`;
+  // One offer, in the currency the page shows first.
+  const [main] = planPrices(plan, locale);
   return {
-    "@type": "Service",
-    "@id": `${url}#service`,
+    "@type": "Product",
+    "@id": `${url}#product`,
     url,
     name: t(plan.title, locale),
     description: t(plan.Shortdescription, locale) || t(plan.description, locale),
     image: hasImage(plan.image) ? [urlFor(plan.image).width(1200).url()] : undefined,
+    sku: plan._id,
     brand: { "@type": "Brand", name: SITE_NAME },
-    provider: { "@id": ORG_ID },
-    serviceType: "IPTV Subscription",
     category: "IPTV Subscription",
-    areaServed: LOCALES.map((l) => countryNode(l)),
-    availableChannel: deliveryChannelNode(url, locale),
-    offers: {
+    offers: main && {
       "@type": "Offer",
       url,
-      price: plan.price != null ? plan.price.toFixed(2) : undefined,
-      priceCurrency: currencyCode(plan.currency),
+      price: main.price.toFixed(2),
+      priceCurrency: main.currency,
       availability: "https://schema.org/InStock",
       seller: { "@id": ORG_ID },
       eligibleRegion: LOCALES.map((l) => countryNode(l)),
       hasMerchantReturnPolicy: returnPolicyNode(locale),
     },
+    ...reviewNodes(plan),
   };
 }
 
-/** How the subscription is delivered, in the same words as the delivery section of the policy page. */
-function deliveryChannelNode(serviceUrl: string, locale: Locale) {
-  const [name, description] = getDict(locale).policy.sections[0];
-  // The heading starts with an emoji, which doesn't belong in structured data.
-  return { "@type": "ServiceChannel", name: name.replace(/^[^\p{L}]+/u, ""), description, serviceUrl };
+function reviewNodes({ reviews }: Plan) {
+  const rated = ratedReviews(reviews);
+  if (!rated.length) return {};
+  return {
+    aggregateRating: {
+      "@type": "AggregateRating",
+      ratingValue: averageStars(rated).toFixed(1),
+      reviewCount: rated.length,
+      bestRating: 5,
+      worstRating: 1,
+    },
+    review: rated.map((r) => ({
+      "@type": "Review",
+      author: { "@type": "Person", name: r.fullname },
+      datePublished: r._createdAt,
+      reviewBody: r.description,
+      reviewRating: { "@type": "Rating", ratingValue: r.stars, bestRating: 5, worstRating: 1 },
+    })),
+  };
 }
 
 /** Country the return policy applies to. */
