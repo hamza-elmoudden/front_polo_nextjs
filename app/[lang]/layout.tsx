@@ -7,6 +7,7 @@ import { Navbar } from "@/components/Navbar";
 import { ScrollToTop } from "@/components/ScrollToTop";
 import { TrialPopup } from "@/components/TrialPopup";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
+import { currencyScript } from "@/lib/currency";
 import { getContactInfo, getFooter, getNavbar } from "@/lib/data";
 import { HREFLANG, LOCALES, t } from "@/lib/i18n";
 import { graph, organizationNode, websiteNode } from "@/lib/jsonld";
@@ -65,7 +66,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
     // data-theme is corrected by the inline script before paint, hence suppressHydrationWarning.
     <html lang={HREFLANG[locale]} data-theme="light" suppressHydrationWarning className={`${inter.variable} scroll-smooth motion-reduce:scroll-auto`}>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: `${themeScript};${currencyScript}` }} />
       </head>
       <body className="flex min-h-screen flex-col overflow-x-hidden bg-bg font-sans text-fg">
         <JsonLd data={graph(organizationNode(contact, locale, t(footer?.text, locale)), websiteNode(locale))} />
@@ -78,6 +79,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
           menuLabel={ui.menu}
           languageLabel={ui.language}
           themeLabel={ui.darkMode}
+          currencyLabel={ui.currency}
           localizedPaths={routes.filter((r) => r.section === "plans").map((r) => r.paths)}
         />
         <main className="flex-1">{children}</main>
