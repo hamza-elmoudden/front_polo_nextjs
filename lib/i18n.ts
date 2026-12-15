@@ -145,6 +145,7 @@ const dictionary = {
       cta: "Ask for your country",
     },
     language: "Language",
+    currency: "Currency",
     darkMode: "Dark mode",
     about: {
       label: "About Us",
@@ -179,6 +180,10 @@ const dictionary = {
       prev: "← Newer",
       next: "Older →",
       by: "by",
+    },
+    reviews: {
+      title: "Customer Reviews",
+      count: "Number of reviews: {n}",
     },
     order: {
       title: "Order this plan",
@@ -330,6 +335,7 @@ const dictionary = {
       cta: "Zapytaj o swój kraj",
     },
     language: "Język",
+    currency: "Waluta",
     darkMode: "Tryb ciemny",
     about: {
       label: "O nas",
@@ -364,6 +370,10 @@ const dictionary = {
       prev: "← Nowsze",
       next: "Starsze →",
       by: "autor:",
+    },
+    reviews: {
+      title: "Opinie klientów",
+      count: "Liczba opinii: {n}",
     },
     order: {
       title: "Zamów ten pakiet",
@@ -515,6 +525,7 @@ const dictionary = {
       cta: "Ülkenizi sorun",
     },
     language: "Dil",
+    currency: "Para birimi",
     darkMode: "Karanlık mod",
     about: {
       label: "Hakkımızda",
@@ -549,6 +560,10 @@ const dictionary = {
       prev: "← Daha yeni",
       next: "Daha eski →",
       by: "yazar:",
+    },
+    reviews: {
+      title: "Müşteri Yorumları",
+      count: "Yorum sayısı: {n}",
     },
     order: {
       title: "Bu paketi sipariş et",
@@ -700,6 +715,7 @@ const dictionary = {
       cta: "Nach deinem Land fragen",
     },
     language: "Sprache",
+    currency: "Währung",
     darkMode: "Dunkelmodus",
     about: {
       label: "Über uns",
@@ -734,6 +750,10 @@ const dictionary = {
       prev: "← Neuer",
       next: "Älter →",
       by: "von",
+    },
+    reviews: {
+      title: "Kundenbewertungen",
+      count: "Anzahl der Bewertungen: {n}",
     },
     order: {
       title: "Dieses Paket bestellen",
