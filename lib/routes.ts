@@ -32,7 +32,7 @@ export type RouteEntry = {
   changeFrequency: ChangeFrequency;
   priority: number;
   price?: number;
-  currency?: string;
+  priceEur?: number;
   publishedAt?: string;
 };
 
@@ -120,11 +120,11 @@ export async function getRouteIndex(): Promise<RouteEntry[]> {
       title: p.title,
       locales,
       indexed: indexedLocales(paths, locales, p),
-      lastModified: p._updatedAt,
+      lastModified: latest(p._updatedAt, p.reviewedAt),
       changeFrequency: "weekly",
       priority: 0.9,
       price: p.price,
-      currency: p.currency,
+      priceEur: p.priceEur,
     };
   });
 
