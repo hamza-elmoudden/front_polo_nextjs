@@ -1,7 +1,7 @@
 import { DEFAULT_LOCALE, LOCALES, LOCALE_NATIVE_NAME, getDict, t, type Locale } from "@/lib/i18n";
 import { absoluteUrl, getRouteIndex, type RouteEntry } from "@/lib/routes";
 import { siteUrl } from "@/lib/sanity/env";
-import { SITE_NAME } from "@/lib/site";
+import { SITE_NAME, planPrices } from "@/lib/site";
 
 // llms.txt (https://llmstxt.org): a Markdown index of the public pages for LLM crawlers.
 // URLs come from lib/routes.ts, so it follows the XML sitemap's indexing rules.
@@ -16,7 +16,8 @@ function link(entry: RouteEntry, locale: Locale) {
       : entry.pageKey
         ? dict.nav[entry.pageKey as keyof typeof dict.nav]
         : entry.paths[locale];
-  const price = entry.price != null && entry.currency ? `: ${entry.price} ${entry.currency}` : "";
+  const prices = planPrices(entry, locale).map((p) => `${p.price} ${p.currency}`).join(" / ");
+  const price = prices ? `: ${prices}` : "";
   return `- [${label}](${absoluteUrl(locale, entry.paths[locale])})${price}`;
 }
 
