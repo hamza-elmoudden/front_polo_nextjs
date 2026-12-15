@@ -2,7 +2,7 @@ import { altText, getDict, localePath, slugPaths, t, type Locale } from "@/lib/i
 import { getI18n } from "@/lib/locale";
 import { hasImage, urlFor } from "@/lib/sanity/image";
 import type { Plan, PlanSection } from "@/lib/sanity/types";
-import { formatPrice } from "@/lib/site";
+import { formatPrice, planPrices } from "@/lib/site";
 import { emptyNote, section as sectionPadding, sectionHeadCenter, sectionLabel, sectionSubCenter, sectionTitle } from "@/lib/ui";
 import { EagleBackground } from "./EagleBackground";
 import { PlanSlider } from "./PlanSlider";
@@ -18,10 +18,15 @@ type Props = {
 };
 
 export function toPlanCard(plan: Plan, locale: Locale, featuredId?: string): PlanCardData {
-  const save =
-    plan.oldPrice && plan.price && plan.oldPrice > plan.price
-      ? Math.round((1 - plan.price / plan.oldPrice) * 100)
-      : undefined;
+  const prices = planPrices(plan, locale).map(({ currency, price, oldPrice }) => {
+    const save = oldPrice && oldPrice > price ? Math.round((1 - price / oldPrice) * 100) : undefined;
+    return {
+      currency,
+      price: formatPrice(price, currency),
+      oldPrice: save ? formatPrice(oldPrice!, currency) : undefined,
+      savePercent: save,
+    };
+  });
   const title = t(plan.title, locale);
   return {
     id: plan._id,
@@ -29,9 +34,7 @@ export function toPlanCard(plan: Plan, locale: Locale, featuredId?: string): Pla
     title,
     shortDescription: t(plan.Shortdescription, locale),
     description: t(plan.description, locale),
-    price: formatPrice(plan.price, plan.currency),
-    oldPrice: save ? formatPrice(plan.oldPrice, plan.currency) : undefined,
-    savePercent: save,
+    prices,
     imageAlt: altText(getDict(locale).alt.plan, title),
     imageUrl: hasImage(plan.image) ? urlFor(plan.image).width(640).height(400).fit("crop").url() : undefined,
     salesCount: plan.salesCount,
