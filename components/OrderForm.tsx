@@ -3,6 +3,8 @@
 import { useActionState, useEffect } from "react";
 import { createOrder, type FormState } from "@/app/actions";
 import type { Dict, Locale } from "@/lib/i18n";
+import type { PriceView } from "@/components/ByCurrency";
+import { useCurrency } from "@/components/useCurrency";
 import { PhoneField } from "@/components/PhoneField";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { btnOutline, btnPrimary, fieldInput, fieldLabel, formCard, formGrid, formMsgErr, formMsgOk, honeypot } from "@/lib/ui";
@@ -11,27 +13,32 @@ const initial: FormState & { whatsapp?: string } = { status: "idle", message: ""
 
 type Props = {
   planId: string;
-  /** Plan name + price, written into the WhatsApp message. */
   planTitle: string;
-  /** wa.me link with a generic plan message (used before the form is sent). */
-  whatsappHref?: string | null;
-  /** wa.me link without text: the order details are appended once the order is saved. */
+  prices: PriceView[];
+  /** wa.me link without text: the message is appended here. */
   whatsappBase?: string | null;
   whatsappIcon?: string | null;
   locale: Locale;
   labels: Dict["order"];
+  currencyLabel: string;
 };
 
 type OrderState = FormState & { whatsapp?: string };
 
-export function OrderForm({ planId, planTitle, whatsappHref, whatsappBase, whatsappIcon, locale, labels }: Props) {
+export function OrderForm({ planId, planTitle, prices, whatsappBase, whatsappIcon, locale, labels, currencyLabel }: Props) {
   const ui = { order: labels };
+  const [currency, chooseCurrency] = useCurrency(locale);
+  // A plan missing the chosen currency is ordered in the one it has.
+  const chosen = prices.find((p) => p.currency === currency) ?? prices[0];
+  const summary = chosen ? `${planTitle} (${chosen.price})` : planTitle;
+  /** Used before the form is sent. */
+  const whatsappHref = whatsappBase && `${whatsappBase}?text=${encodeURIComponent(`${ui.order.title}: ${summary}`)}`;
   const [state, action, pending] = useActionState(async (prev: OrderState, form: FormData): Promise<OrderState> => {
     const result = await createOrder(prev, form);
     if (result.status !== "success" || !whatsappBase || form.get("website")) return result;
     // Pre-filled WhatsApp message with the order details the customer just entered.
     const text = [
-      `${ui.order.title}: ${planTitle}`,
+      `${ui.order.title}: ${summary}`,
       `${ui.order.fullname}: ${String(form.get("fullname") ?? "").trim()}`,
       `${ui.order.email}: ${String(form.get("email") ?? "").trim()}`,
     ].join("\n");
@@ -79,6 +86,31 @@ export function OrderForm({ planId, planTitle, whatsappHref, whatsappBase, whats
             <label className={fieldLabel} htmlFor="order-email">{ui.order.email} *</label>
             <input className={fieldInput} id="order-email" name="email" type="email" required autoComplete="email" maxLength={200} />
           </div>
+
+          {prices.length > 1 && (
+            <fieldset>
+              <legend className={fieldLabel}>{currencyLabel} *</legend>
+              <div className="grid grid-cols-2 gap-3">
+                {prices.map((p) => (
+                  <label
+                    key={p.currency}
+                    className="flex cursor-pointer items-center gap-2 rounded-xl border border-muted bg-card px-4 py-[0.8rem] text-[0.95rem] font-semibold text-fg transition duration-300 hover:border-accent has-checked:border-primary-strong has-checked:ring-3 has-checked:ring-ring"
+                  >
+                    <input
+                      type="radio"
+                      name="currency"
+                      value={p.currency}
+                      checked={chosen.currency === p.currency}
+                      onChange={() => chooseCurrency(p.currency)}
+                      className="accent-primary-strong"
+                    />
+                    {p.price}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          )}
+          {prices.length === 1 && <input type="hidden" name="currency" value={prices[0].currency} />}
 
           {state.status === "error" && (
             <p className={formMsgErr} role="alert">
