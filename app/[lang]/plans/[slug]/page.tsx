@@ -3,16 +3,17 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { Suspense } from "react";
+import { ByCurrency } from "@/components/ByCurrency";
 import { CountriesSection } from "@/components/CountriesSection";
 import { JsonLd } from "@/components/JsonLd";
 import { OrderForm } from "@/components/OrderForm";
+import { PlanReviews } from "@/components/PlanReviews";
 import { toPlanCard } from "@/components/PricingSection";
-import { TestimonialsSection } from "@/components/TestimonialsSection";
 import { getContactInfo, getPlan } from "@/lib/data";
 import { localePath, slugPaths } from "@/lib/i18n";
 import { getI18n } from "@/lib/locale";
 import { whatsappIconUrl } from "@/lib/sanity/image";
-import { serviceNode } from "@/lib/jsonld";
+import { productNode } from "@/lib/jsonld";
 import { getRoute, slugParams } from "@/lib/routes";
 import { buildMetadata } from "@/lib/seo";
 import { whatsappLink } from "@/lib/site";
@@ -48,7 +49,6 @@ export default async function PlanPage({ params }: PageProps<"/[lang]/plans/[slu
         </Suspense>
       </section>
       <CountriesSection locale={locale} ui={ui} href={href} />
-      <TestimonialsSection />
     </>
   );
 }
@@ -73,11 +73,10 @@ async function PlanDetails({ params }: Pick<PageProps<"/[lang]/plans/[slug]">, "
   if (path !== `/plans/${slug}`) permanentRedirect(localePath(locale, path));
 
   const card = toPlanCard(plan, locale);
-  const wa = whatsappLink(contact, `${ui.order.title}: ${card.title} (${card.price})`);
 
   return (
     <>
-      <JsonLd data={{ "@context": "https://schema.org", ...serviceNode(plan, locale) }} />
+      <JsonLd data={{ "@context": "https://schema.org", ...productNode(plan, locale) }} />
       <div className="mx-auto grid max-w-[1100px] grid-cols-[1.1fr_1fr] items-start gap-12 max-lg:grid-cols-1">
         <div>
           <Link href={href("/#plans")} className={backLink}>
@@ -91,17 +90,21 @@ async function PlanDetails({ params }: Pick<PageProps<"/[lang]/plans/[slug]">, "
           <span className={sectionLabel}>{ui.plans.label}</span>
           <h1 className={sectionTitle}>{card.title}</h1>
           <div className="mb-6 flex flex-wrap items-baseline gap-[0.8rem]">
-            <span className={`${cardPrice} !m-0 !text-[2.8rem]`}>{card.price}</span>
-            {card.oldPrice && (
-              <span className={cardOldPrice}>
-                <s className="opacity-80">{card.oldPrice}</s>
-                {card.savePercent ? (
-                  <span className={cardSave}>
-                    {ui.plans.save} {card.savePercent}%
-                  </span>
-                ) : null}
-              </span>
-            )}
+            <ByCurrency prices={card.prices}>
+              {(p) => (
+                <>
+                  <span className={`${cardPrice} !m-0 !text-[2.8rem]`}>{p.price}</span>
+                  {p.oldPrice && (
+                    <span className={cardOldPrice}>
+                      <s className="opacity-80">{p.oldPrice}</s>
+                      <span className={cardSave}>
+                        {ui.plans.save} {p.savePercent}%
+                      </span>
+                    </span>
+                  )}
+                </>
+              )}
+            </ByCurrency>
           </div>
           {/* Full description only; the short one is for the plan cards (falls back if no description is set). */}
           {(card.description || card.shortDescription) && (
@@ -109,8 +112,9 @@ async function PlanDetails({ params }: Pick<PageProps<"/[lang]/plans/[slug]">, "
           )}
         </div>
 
-        <OrderForm planId={plan._id} whatsappHref={wa} whatsappBase={whatsappLink(contact)} planTitle={`${card.title} (${card.price})`} whatsappIcon={whatsappIconUrl(contact)} locale={locale} labels={ui.order} />
+        <OrderForm planId={plan._id} planTitle={card.title} prices={card.prices} whatsappBase={whatsappLink(contact)} whatsappIcon={whatsappIconUrl(contact)} locale={locale} labels={ui.order} currencyLabel={ui.currency} />
       </div>
+      <PlanReviews reviews={plan.reviews} locale={locale} labels={ui.reviews} />
     </>
   );
 }
