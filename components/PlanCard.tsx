@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { ByCurrency, type PriceView } from "@/components/ByCurrency";
 import { btnPrimary, cardOldPrice, cardPrice, cardSave } from "@/lib/ui";
 
 export type PlanCardData = {
@@ -11,9 +12,7 @@ export type PlanCardData = {
   title: string;
   shortDescription: string;
   description: string;
-  price: string;
-  oldPrice?: string;
-  savePercent?: number;
+  prices: PriceView[];
   imageUrl?: string;
   imageAlt: string;
   salesCount?: number;
@@ -103,17 +102,21 @@ export function PlanCard({ plan, labels }: { plan: PlanCardData; labels: Labels 
       </div>
 
       <div className="mb-[1.2rem] border-y border-line py-5">
-        <div className={cardPrice}>{plan.price}</div>
-        {plan.oldPrice && (
-          <div className={cardOldPrice}>
-            <s className="opacity-80">{plan.oldPrice}</s>
-            {plan.savePercent ? (
-              <span className={cardSave}>
-                {labels.save} {plan.savePercent}%
-              </span>
-            ) : null}
-          </div>
-        )}
+        <ByCurrency prices={plan.prices}>
+          {(p) => (
+            <>
+              <div className={cardPrice}>{p.price}</div>
+              {p.oldPrice && (
+                <div className={cardOldPrice}>
+                  <s className="opacity-80">{p.oldPrice}</s>
+                  <span className={cardSave}>
+                    {labels.save} {p.savePercent}%
+                  </span>
+                </div>
+              )}
+            </>
+          )}
+        </ByCurrency>
         <div className="text-[0.78rem] text-subtle">{labels.oneTime}</div>
       </div>
 
