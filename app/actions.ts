@@ -1,5 +1,6 @@
 "use server";
 
+import { isCurrency } from "@/lib/currency";
 import { client } from "@/lib/sanity/client";
 import { DEFAULT_LOCALE, getDict, isLocale } from "@/lib/i18n";
 import { formatPhone } from "@/lib/phone";
@@ -43,6 +44,7 @@ export async function createOrder(_prev: FormState, form: FormData): Promise<For
   const phone = phoneField(form);
   const email = field(form, "email");
   const planId = field(form, "planId", 100);
+  const currency = field(form, "currency", 3);
 
   if (hasPhone(form) && !phone) return { status: "error", message: ui.form.invalidPhone };
   const invalid = validateContact(ui, fullname, phone, email);
@@ -50,13 +52,19 @@ export async function createOrder(_prev: FormState, form: FormData): Promise<For
 
   try {
     const plan = planId
-      ? await client.fetch<{ _id: string } | null>(`*[_type == "plan" && _id == $id][0]{ _id }`, { id: planId })
+      ? await client.fetch<{ _id: string; price?: number; priceEur?: number } | null>(
+          `*[_type == "plan" && _id == $id][0]{ _id, price, priceEur }`,
+          { id: planId },
+        )
       : null;
+    // The amount comes from the plan, never from the form.
+    const price = currency === "EUR" ? plan?.priceEur : plan?.price;
     await client.create({
       _type: "order",
       fullname,
       phone,
       email,
+      ...(isCurrency(currency) ? { currency, price } : {}),
       ...(plan ? { plan: { _type: "reference", _ref: plan._id } } : {}),
     });
     return { status: "success", message: ui.order.success };
