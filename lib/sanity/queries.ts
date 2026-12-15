@@ -50,7 +50,7 @@ const SLUG_VALUES = `[${[...LOCALES.map((l) => `slug.${l}.current`), "slug.curre
 const HAS_PLAN_SLUG = `count(${SLUG_VALUES}[defined(@)]) > 0`;
 
 const PLAN_FIELDS = `
-  _id, title, Shortdescription, description, currency, price, oldPrice,
+  _id, title, Shortdescription, description, price, oldPrice, priceEur, oldPriceEur,
   image, salesCount, ${PLAN_SLUG}, ${SEO}
 `;
 
@@ -60,9 +60,11 @@ export const PLANS_QUERY = `*[_type == "plan" && ${HAS_PLAN_SLUG}] | order(price
 
 // Matches the slug of any language; the plan page redirects to the one for the current language.
 export const PLAN_BY_SLUG_QUERY = `*[_type == "plan" && $slug in ${SLUG_VALUES}][0] {
-  ${PLAN_FIELDS}
+  ${PLAN_FIELDS},
+  "reviews": *[_type == "review" && plan._ref == ^._id] | order(_createdAt desc) {
+    _id, _createdAt, fullname, country, stars, description
+  }
 }`;
-
 
 const POST_CARD_FIELDS = `
   _id, _updatedAt, title, "slug": slug.current, coverImage,
@@ -96,7 +98,8 @@ export const ROUTE_INDEX_QUERY = `{
     _type, _updatedAt, ${INDEXING}
   },
   "plans": *[_type == "plan" && ${HAS_PLAN_SLUG}] | order(price asc) {
-    ${PLAN_SLUG}, _updatedAt, title, price, currency,
+    ${PLAN_SLUG}, _updatedAt, title, price, priceEur,
+    "reviewedAt": *[_type == "review" && plan._ref == ^._id] | order(_updatedAt desc)[0]._updatedAt,
     ${HAS_ALL("description")}, ${INDEXING}
   },
   "posts": ${PUBLISHED_POSTS} | order(publishedAt desc) {
