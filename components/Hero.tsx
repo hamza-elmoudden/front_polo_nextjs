@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getI18n } from "@/lib/locale";
 import type { HomePage, Plan } from "@/lib/sanity/types";
 import { btnOutline, btnWarm, cardSave } from "@/lib/ui";
+import { ByCurrency } from "@/components/ByCurrency";
 import { bestSellerId, toPlanCard } from "@/components/PricingSection";
 import { HeroTitle } from "@/components/HeroText";
 import { localSrcSet, localVariant } from "@/lib/local-images";
@@ -90,15 +91,21 @@ export async function Hero({ home, plans }: { home: HomePage; plans: Plan[] }) {
                 )}
                 <span className="flex w-full flex-col items-center rounded-[13px] bg-card px-3 py-4 text-center">
                   <span className="text-[0.95rem] font-extrabold text-accent">{plan.title}</span>
-                  <span className="bg-gradient-ink text-[1.7rem] leading-tight font-black text-gradient">{plan.price}</span>
-                  {plan.oldPrice && (
-                    <span className="text-[0.82rem] text-subtle">
-                      <s>{plan.oldPrice}</s>
-                      <span className={cardSave}>
-                        {ui.plans.save} {plan.savePercent}%
-                      </span>
-                    </span>
-                  )}
+                  <ByCurrency prices={plan.prices}>
+                    {(p) => (
+                      <>
+                        <span className="bg-gradient-ink text-[1.7rem] leading-tight font-black text-gradient">{p.price}</span>
+                        {p.oldPrice && (
+                          <span className="text-[0.82rem] text-subtle">
+                            <s>{p.oldPrice}</s>
+                            <span className={cardSave}>
+                              {ui.plans.save} {p.savePercent}%
+                            </span>
+                          </span>
+                        )}
+                      </>
+                    )}
+                  </ByCurrency>
                 </span>
               </Link>
             ))}
