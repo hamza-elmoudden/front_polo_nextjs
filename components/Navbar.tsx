@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { HREFLANG, LOCALE_NATIVE_NAME, LOCALES, switchLocalePath, type Locale } from "@/lib/i18n";
 import type { NavItem } from "@/lib/site";
+import { CurrencySwitch } from "./CurrencySwitch";
 import { Flag } from "./Flag";
 import { Logo } from "./Logo";
 import { ThemeToggle } from "./ThemeToggle";
@@ -21,6 +22,7 @@ type Props = {
   menuLabel: string;
   languageLabel: string;
   themeLabel: string;
+  currencyLabel: string;
   /** Pages whose slug differs per language, as locale-less paths. */
   localizedPaths: Record<Locale, string>[];
 };
@@ -107,7 +109,7 @@ function LanguageSwitch({
   );
 }
 
-export function Navbar({ items, locale, homeHref, ctaHref, ctaLabel, menuLabel, languageLabel, themeLabel, localizedPaths }: Props) {
+export function Navbar({ items, locale, homeHref, ctaHref, ctaLabel, menuLabel, languageLabel, themeLabel, currencyLabel, localizedPaths }: Props) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
@@ -157,6 +159,7 @@ export function Navbar({ items, locale, homeHref, ctaHref, ctaLabel, menuLabel, 
         </div>
 
         <div className="flex items-center gap-4 max-md:hidden">
+          <CurrencySwitch locale={locale} label={currencyLabel} />
           <ThemeToggle label={themeLabel} />
           <LanguageSwitch locale={locale} pathname={pathname} label={languageLabel} localizedPaths={localizedPaths} />
           <Link href={ctaHref} className={`${navCta} px-[1.4rem] py-2 font-bold`}>
@@ -199,6 +202,10 @@ export function Navbar({ items, locale, homeHref, ctaHref, ctaLabel, menuLabel, 
             {item.label}
           </Link>
         ))}
+        <div className="flex items-center gap-3 text-[1.05rem] font-medium text-fg">
+          {currencyLabel}
+          <CurrencySwitch locale={locale} label={currencyLabel} />
+        </div>
         <Link
           href={ctaHref}
           className={`${navCta} mt-2 self-start px-[1.8rem] py-[0.7rem] text-[1.05rem] font-bold`}
