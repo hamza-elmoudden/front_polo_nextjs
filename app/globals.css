@@ -79,6 +79,16 @@
 /* Lets components opt into one-off dark styles with `dark:`. */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
+/* Euro prices are shown: chosen by the visitor, or by default on every language but Polish. */
+@custom-variant eur {
+  &:where([data-currency="EUR"] *) {
+    @slot;
+  }
+  &:where(html:not([data-currency]):not([lang^="pl"]) *) {
+    @slot;
+  }
+}
+
 :root {
   --nav-h: 72px;
   color-scheme: light;
