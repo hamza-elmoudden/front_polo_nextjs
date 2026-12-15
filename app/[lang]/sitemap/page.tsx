@@ -7,7 +7,7 @@ import { HREFLANG, localePath, preferredLocale, type Locale } from "@/lib/i18n";
 import { getI18n } from "@/lib/locale";
 import { getRouteIndex, type RouteEntry, type Section } from "@/lib/routes";
 import { buildMetadata } from "@/lib/seo";
-import { formatPrice } from "@/lib/site";
+import { formatPrice, planPrices } from "@/lib/site";
 import { chip, panel, section } from "@/lib/ui";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -33,7 +33,9 @@ export default async function SitemapPage() {
         : entry.pageKey ? ui.nav[entry.pageKey] : tr(entry.title) || entry.paths[locale];
 
   const detail = (entry: RouteEntry) => {
-    if (entry.section === "plans" && entry.price != null) return formatPrice(entry.price, entry.currency);
+    if (entry.section === "plans") {
+      return planPrices(entry, locale).map((p) => formatPrice(p.price, p.currency)).join(" / ") || null;
+    }
     if (entry.section === "blog" && entry.publishedAt) return formatDate(entry.publishedAt, locale);
     return null;
   };
