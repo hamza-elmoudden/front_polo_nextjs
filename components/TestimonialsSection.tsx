@@ -4,7 +4,7 @@ import { section, sectionHeadCenter } from "@/lib/ui";
 
 type Ui = (typeof TESTIMONIALS_UI)["en"];
 
-function Stars({ rating, label, className = "size-4" }: { rating: number; label: string; className?: string }) {
+export function Stars({ rating, label, className = "size-4" }: { rating: number; label: string; className?: string }) {
   return (
     <span role="img" aria-label={label} className="flex gap-0.5">
       {[1, 2, 3, 4, 5].map((i) => (
