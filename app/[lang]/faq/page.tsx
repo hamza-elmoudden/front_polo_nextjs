@@ -8,6 +8,7 @@ import { getFaqPage } from "@/lib/data";
 import { getI18n } from "@/lib/locale";
 import { faqNode, graph } from "@/lib/jsonld";
 import { buildMetadata } from "@/lib/seo";
+import { withExtraFaq } from "@/lib/seo-content";
 
 export async function generateMetadata(): Promise<Metadata> {
   const [{ locale, ui, tr }, faq] = await Promise.all([getI18n(), getFaqPage()]);
@@ -15,7 +16,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function FaqPage() {
-  const [{ locale, ui, tr }, faq] = await Promise.all([getI18n(), getFaqPage()]);
+  const [{ locale, ui, tr }, studioFaq] = await Promise.all([getI18n(), getFaqPage()]);
+  const faq = withExtraFaq(studioFaq, locale);
   const title = tr(faq?.title) || ui.faq.title;
 
   return (

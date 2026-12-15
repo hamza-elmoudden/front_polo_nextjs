@@ -9,12 +9,14 @@ import { MoviesSlider } from "@/components/MoviesSlider";
 import { JsonLd } from "@/components/JsonLd";
 import { WaveDivider } from "@/components/WaveDivider";
 import { PricingSection } from "@/components/PricingSection";
+import { SeoGuideSection } from "@/components/SeoGuideSection";
 import { TestimonialsSection } from "@/components/TestimonialsSection";
 import { FreeTrialSection } from "@/components/FreeTrialSection";
 import { getFaqPage, getHomePage, getInfoSections, getPlanSection, getPlans } from "@/lib/data";
 import { getI18n } from "@/lib/locale";
 import { faqNode, graph, productNode } from "@/lib/jsonld";
 import { buildMetadata } from "@/lib/seo";
+import { withExtraFaq, withLongerAbout } from "@/lib/seo-content";
 
 export async function generateMetadata(): Promise<Metadata> {
   const [{ locale, tr }, home] = await Promise.all([getI18n(), getHomePage()]);
@@ -26,7 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
-  const [{ locale, ui, tr, href }, home, infoSections, plans, planSection, faq] = await Promise.all([
+  const [{ locale, ui, tr, href }, home, studioInfoSections, plans, planSection, studioFaq] = await Promise.all([
     getI18n(),
     getHomePage(),
     getInfoSections(),
@@ -34,6 +36,9 @@ export default async function HomePage() {
     getPlanSection(),
     getFaqPage(),
   ]);
+
+  const infoSections = withLongerAbout(studioInfoSections, locale);
+  const faq = withExtraFaq(studioFaq, locale);
 
   const jsonLd = graph(
     ...plans.map((plan) => productNode(plan, locale)),
@@ -56,6 +61,7 @@ export default async function HomePage() {
       <PricingSection plans={plans} section={planSection} eagles />
       <WaveDivider />
       <FaqSection faq={faq} />
+      <SeoGuideSection />
     </>
   );
 }
