@@ -85,14 +85,29 @@ export type Plan = {
   title?: LocaleValue;
   Shortdescription?: LocaleValue;
   description?: LocaleValue;
-  currency?: string;
+  /** PLN (zł). */
   price?: number;
   oldPrice?: number;
+  /** EUR (€). */
+  priceEur?: number;
+  oldPriceEur?: number;
   image?: SanityImage;
   salesCount?: number;
   /** `localeSlug`, projected to plain strings: { en, pl, tr, de }. */
   slug?: LocaleValue;
   seo?: Seo;
+  /** Only loaded on the plan page. */
+  reviews?: Review[] | null;
+};
+
+/** A `review` document: written in the Studio, one language, shown as typed. */
+export type Review = {
+  _id: string;
+  _createdAt: string;
+  fullname?: string;
+  country?: string;
+  stars?: number;
+  description?: string;
 };
 
 export type Category = { _id: string; title?: LocaleValue; color?: string };
@@ -120,6 +135,6 @@ type Availability = Record<Lang, boolean>;
 
 export type RouteIndexData = {
   singletons: (Indexing & { _type: "homePage" | "aboutPage" | "faqPage" | "blogPage" | "contactInfo" })[];
-  plans: (Indexing & Availability & { slug: LocaleValue; title?: LocaleValue; price?: number; currency?: string })[];
+  plans: (Indexing & Availability & { slug: LocaleValue; title?: LocaleValue; price?: number; priceEur?: number; reviewedAt?: string | null })[];
   posts: (Indexing & { slug: string; title?: LocaleValue; publishedAt?: string })[];
 };
