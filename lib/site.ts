@@ -1,4 +1,5 @@
 import { getDict, localePath, t, type Locale } from "./i18n";
+import { CURRENCY_SYMBOLS, LOCALE_CURRENCY, type Currency } from "./currency";
 import type { ContactInfo, LocaleValue, Navbar } from "./sanity/types";
 
 export const SITE_NAME = "TVPolskaIPTV";
@@ -40,26 +41,18 @@ export function whatsappLink(contact: ContactInfo, text?: string) {
   return `https://wa.me/${digits}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
 }
 
-const CURRENCY_CODES: Record<string, string> = {
-  "€": "EUR",
-  $: "USD",
-  "£": "GBP",
-  zł: "PLN",
-  zl: "PLN",
-};
-
-/** ISO 4217 code for JSON-LD; Sanity's `currency` may hold a symbol or a code. */
-export function currencyCode(currency?: string) {
-  const c = (currency ?? "").trim();
-  return CURRENCY_CODES[c.toLowerCase()] ?? CURRENCY_CODES[c] ?? (c.toUpperCase() || "PLN");
+export function formatPrice(price: number, currency: Currency) {
+  const amount = Number.isInteger(price) ? String(price) : price.toFixed(2);
+  return `${amount} ${CURRENCY_SYMBOLS[currency]}`;
 }
 
-const CURRENCY_SYMBOLS: Record<string, string> = { PLN: "zł", EUR: "€", USD: "$", GBP: "£" };
+type Priced = { price?: number; oldPrice?: number; priceEur?: number; oldPriceEur?: number };
 
-/** Price with its currency symbol; plans without a currency are priced in złoty. */
-export function formatPrice(price?: number, currency?: string) {
-  if (price == null) return "—";
-  const amount = Number.isInteger(price) ? String(price) : price.toFixed(2);
-  const code = currencyCode(currency);
-  return `${amount} ${CURRENCY_SYMBOLS[code] ?? code}`;
+/** A plan's prices, the language's own currency first. A currency with no price is left out. */
+export function planPrices(plan: Priced, locale: Locale) {
+  const prices = [
+    { currency: "PLN" as Currency, price: plan.price, oldPrice: plan.oldPrice },
+    { currency: "EUR" as Currency, price: plan.priceEur, oldPrice: plan.oldPriceEur },
+  ].filter((p): p is typeof p & { price: number } => p.price != null);
+  return prices.sort((a) => (a.currency === LOCALE_CURRENCY[locale] ? -1 : 1));
 }
